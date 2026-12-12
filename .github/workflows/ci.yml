@@ -1,0 +1,91 @@
+# Continuous integration of the thesis project.
+#
+# The same entry point is used locally and here: `make check` runs the unit tests, verifies
+# the generated .g files, runs every notebook in GAP, and compiles every TeX document that is
+# present (the TeX notes are not versioned, so that a clone normally has none).
+# The Docker image is built from the pinned versions in versions.env and cached between runs.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Every Monday: a notification is raised when newer GAP or GBNP releases exist.
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Tests (and TeX compilation, when there are notes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Repository is checked out
+        uses: actions/checkout@v4
+
+      - name: Image name is determined
+        id: image
+        run: echo "tag=$(make -s print-image)" >> "$GITHUB_OUTPUT"
+
+      - name: Pinned versions are loaded
+        run: grep -E '^[A-Z_]+=' versions.env >> "$GITHUB_ENV"
+
+      - name: Docker Buildx is set up
+        uses: docker/setup-buildx-action@v3
+
+      - name: Docker image is built (layers are cached between runs)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ steps.image.outputs.tag }}
+          build-args: |
+            GAP_VERSION=${{ env.GAP_VERSION }}
+            GAP_SHA256=${{ env.GAP_SHA256 }}
+            GBNP_VERSION=${{ env.GBNP_VERSION }}
+            GBNP_SHA256=${{ env.GBNP_SHA256 }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Tool versions are reported
+        run: make info
+
+      - name: Tests are run and the TeX documents, if any, are compiled
+        run: make check
+
+      - name: PDFs are stored as artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf
+          path: build/pdf/*.pdf
+          if-no-files-found: ignore
+
+      - name: Logs are stored as artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            build/logs
+            build/tex/*.log
+
+  versions:
+    name: Newer GAP or GBNP releases
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Repository is checked out
+        uses: actions/checkout@v4
+
+      - name: Releases are compared with the pinned versions
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/latest_versions.py --check

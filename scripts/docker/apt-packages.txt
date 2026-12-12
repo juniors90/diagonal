@@ -1,0 +1,54 @@
+# System packages installed in the Docker image (Ubuntu 24.04), one per line.
+# Blank lines and lines starting with '#' are ignored. The list is read by install_packages.sh.
+
+# --- Build dependencies of GAP and of its packages (list taken from the maintainer's own image) ---
+build-essential
+ca-certificates
+tzdata
+git
+make
+cmake
+m4
+wget
+curl
+bzip2
+sudo
+libgmp-dev
+libgmp3-dev
+libreadline-dev
+libncurses-dev
+libssl-dev
+libffi-dev
+zlib1g-dev
+libbz2-dev
+libcurl4-openssl-dev
+liblzma-dev
+libedit-dev
+# libzmq3-dev and m4 are required to build ZeroMQInterface (used by JupyterKernel).
+libzmq3-dev
+
+# --- Python (the Jupyter stack lives in a virtual environment, see requirements.txt) ---
+python3
+python3-dev
+python3-pip
+python3-setuptools
+python3-venv
+
+# --- TeX Live (latexmk drives the compilation; poppler-utils provides pdfinfo) ---
+# The packages were determined by compiling every document in tex/ and mapping the files
+# that LaTeX read to the Debian packages that provide them (dpkg -S).
+latexmk
+poppler-utils
+texlive-base
+texlive-latex-base
+texlive-latex-recommended
+texlive-latex-extra
+texlive-pictures
+texlive-science
+texlive-fonts-recommended
+# mathabx.sty (used by tex/diagonal.tex) is provided only by this large package (about 1.7 GB).
+texlive-fonts-extra
+texlive-lang-spanish
+# t2aenc.def (the T2A encoding requested by tex/diagonal.tex).
+texlive-lang-cyrillic
+lmodern

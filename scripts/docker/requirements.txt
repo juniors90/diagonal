@@ -1,0 +1,21 @@
+# Python packages of the Jupyter environment (installed in the virtual environment /opt/venv).
+# The pins are those of the maintainer's working environment. The exact versions of all
+# packages, including the transitive dependencies, are frozen in requirements.lock
+# (regenerated with `make lock`).
+# JupyterLab is the default interface (`make jupyter`); the classic Notebook 6 is the
+# secondary one (`make notebook`) and the one that RISE and the nbextensions need.
+jupyterlab>=4,<5
+notebook==6.*
+jupyter_nbextensions_configurator==0.4.1
+ipywidgets
+rise==5.7.1
+jupyter_francy==1.0.2
+jsonschema
+jsonpointer>1.13
+isoduration==20.11.0
+webcolors
+fqdn==1.5.1
+uri-template
+
+# RISE 5.7.1 imports pkg_resources, which setuptools removed in version 81.
+setuptools<81

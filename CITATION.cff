@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Nichols algebras of diagonal type: computations in GAP"
+abstract: >-
+  GAP and GBNP computations on Nichols algebras of diagonal type, with a
+  reproducible Docker environment, developed for a thesis on Hopf algebras.
+authors:
+  - family-names: "Ferreira"
+    given-names: "Juan David"
+    orcid: "https://orcid.org/0009-0001-7200-1091"
+    # affiliation: "FAMAF, Universidad Nacional de Córdoba"
+keywords:
+  - Hopf algebras
+  - Nichols algebras of diagonal type
+  - non-commutative Gröbner bases
+  - GAP
+  - GBNP
+license: GPL-3.0-or-later
+version: "1.0.0"
+date-released: "2026-12-10"
+repository-code: "https://github.com/juniors90/diagonal"

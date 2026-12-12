@@ -1,0 +1,4 @@
+# The build context contains only what the Dockerfile copies (the project itself is
+# mounted at run time, never baked into the image).
+*
+!scripts/docker/
