@@ -1,0 +1,69 @@
+#!/bin/sh
+# ---------------------------------------------------------------------------------------
+# pre-commit hook of the project (installed with `make hooks`).
+#
+# The .g file of every notebook is regenerated from the notebook that is about to be
+# committed, and is added to the same commit. A notebook can therefore be edited freely:
+# its .g file never falls behind, and the check of CI (`make check-gap`) cannot fail for
+# that reason. Only the Python standard library is needed (scripts/nb2g.py); Docker is not.
+#
+# The content of the index is converted, not the content of the working tree, so that the
+# .g file always agrees with the notebook that is really committed (for example when a
+# notebook is staged only in part with `git add -p`).
+#
+# The hook can be skipped for one commit with `git commit --no-verify`.
+# ---------------------------------------------------------------------------------------
+
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+if command -v python3 >/dev/null 2>&1; then
+    python=python3
+elif command -v python >/dev/null 2>&1; then
+    python=python
+else
+    echo "pre-commit: python3 was not found; the .g files were not checked (run 'make gap')." >&2
+    exit 0
+fi
+
+if [ ! -f scripts/nb2g.py ]; then
+    exit 0
+fi
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/diagonal-pre-commit.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+# The notebooks of the index (the same files as notebook/*.ipynb in the Makefile).
+git -c core.quotepath=off ls-files --cached | grep -E '^notebook/[^/]+\.ipynb$' > "$tmp/notebooks.txt" || true
+
+while IFS= read -r notebook; do
+    [ -n "$notebook" ] || continue
+    name=$(basename "$notebook" .ipynb)
+    gap="gap/$name.g"
+
+    # The notebook is taken from the index and converted with its own relative path, so that
+    # the header of the .g file is identical to the one written by `make gap`.
+    git checkout-index --prefix="$tmp/tree/" -- "$notebook"
+    if ! (cd "$tmp/tree" && "$python" "$root/scripts/nb2g.py" "$notebook" -o "$gap" > "$tmp/nb2g.log" 2>&1); then
+        echo "pre-commit: $notebook could not be converted to $gap:" >&2
+        sed 's/^/    /' "$tmp/nb2g.log" >&2
+        echo "pre-commit: the commit was cancelled (use 'git commit --no-verify' to skip this check)." >&2
+        exit 1
+    fi
+
+    new="$tmp/tree/$gap"
+    if git cat-file -e ":$gap" 2>/dev/null && git show ":$gap" | cmp -s - "$new"; then
+        changed=0
+    else
+        changed=1
+    fi
+
+    mkdir -p gap
+    cp "$new" "$gap"
+    git add -- "$gap"
+    if [ "$changed" = 1 ]; then
+        echo "pre-commit: $gap was regenerated from $notebook and added to the commit."
+    fi
+done < "$tmp/notebooks.txt"

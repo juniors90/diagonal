@@ -129,7 +129,10 @@ PrintNP(MkMonicNP(pol_test));
 
 # --- [cell 10, code] ---
 # Pretty-printing: generator 1 is shown as x1, generator 2 as x2.
-GBNP.ConfigPrint("x1", "x2");;
+GBNP.ConfigPrint(
+    "x1", 
+    "x2"
+);;
 
 # --- [cell 11, code] ---
 # A tiny helper that prints a check and stops if it fails.
@@ -619,8 +622,12 @@ Verify("L_{x2 x12 x1} = E_{8,1}", IsZero(Ltop - E81));
 SQG_ClosedL1 := function(qq)
     local L;
     L := NullMat(8, 8) * One(qq);
-    L[2][1] := One(qq);   L[4][3] := One(qq);   L[5][3] := qq;
-    L[6][4] := -qq;       L[6][5] := One(qq);   L[8][7] := -qq^2;
+    L[2][1] := One(qq);   
+    L[4][3] := One(qq);   
+    L[5][3] := qq;
+    L[6][4] := -qq;       
+    L[6][5] := One(qq);   
+    L[8][7] := -qq^2;
     return L;
 end;;
 
@@ -628,7 +635,10 @@ end;;
 SQG_ClosedL2 := function(qq)
     local L;
     L := NullMat(8, 8) * One(qq);
-    L[3][1] := One(qq);   L[5][2] := One(qq);   L[7][4] := One(qq);   L[8][6] := One(qq);
+    L[3][1] := One(qq);   
+    L[5][2] := One(qq);   
+    L[7][4] := One(qq);   
+    L[8][6] := One(qq);
     return L;
 end;;
 
@@ -636,17 +646,27 @@ end;;
 SQG_ClosedL12 := function(qq)
     local L;
     L := NullMat(8, 8) * One(qq);
-    L[4][1] := One(qq);   L[6][2] := One(qq);   L[7][3] := -qq;       L[8][5] := -qq;
+    L[4][1] := One(qq);   
+    L[6][2] := One(qq);   
+    L[7][3] := -qq;       
+    L[8][5] := -qq;
     return L;
 end;;
 
 # --- [cell 73, code] ---
-Verify("closed form of L_x1  = computed L_x1",  IsZero(SQG_ClosedL1(q12)  - L1));
-Verify("closed form of L_x2  = computed L_x2",  IsZero(SQG_ClosedL2(q12)  - L2));
-Verify("closed form of L_x12 = computed L_x12", IsZero(SQG_ClosedL12(q12) - L12));
+verif1 := IsZero(SQG_ClosedL1(q12)  - L1);;
+Verify("closed form of L_x1  = computed L_x1", verif1);
+
+# --- [cell 74, code] ---
+verif2 := IsZero(SQG_ClosedL2(q12)  - L2);;
+Verify("closed form of L_x2  = computed L_x2", verif2);
+
+# --- [cell 75, code] ---
+verif3 := IsZero(SQG_ClosedL12(q12) - L12);;
+Verify("closed form of L_x12 = computed L_x12", verif3);
 
 #############################################################################
-##  [cell 74, markdown]
+##  [cell 76, markdown]
 ##
 ## ### The regular representation
 ##
@@ -655,7 +675,7 @@ Verify("closed form of L_x12 = computed L_x12", IsZero(SQG_ClosedL12(q12) - L12)
 ## because multiplication is associative. The cell below verifies both statements on the whole PBW basis: $L_{e_i}L_{e_j}=\sum_k c_{ij}^k L_{e_k}$ whenever $e_ie_j=\sum_k c_{ij}^k e_k$.
 #############################################################################
 
-# --- [cell 75, code] ---
+# --- [cell 77, code] ---
 # Matrices of all eight PBW elements.
 Lall := List(pbw, e -> LeftMat(A, e, pbw));;
 
@@ -663,25 +683,27 @@ Lall := List(pbw, e -> LeftMat(A, e, pbw));;
 Verify("first column of L_{e_i} is e_i (faithful)",
        IsZero(List(Lall, M -> List(M, row -> row[1])) - IdentityMat(8)));
 
-# --- [cell 76, code] ---
-# Homomorphism: L_{e_i} * L_{e_j} = sum_k c_k L_{e_k}  where  e_i e_j = sum_k c_k e_k.
+# --- [cell 78, code] ---
+# Homomorphism: L_{e_i} * L_{e_j} = sum_k c_k L_{e_k}  
+# where  e_i e_j = sum_k c_k e_k.
 SQG_LinComb := function(coeffs, mats)
     return Sum([1..Length(mats)], k -> coeffs[k] * mats[k]);
 end;;
 
-# --- [cell 77, code] ---
+# --- [cell 79, code] ---
 Pinv := CoordMat(A, pbw)^-1;;
 homOK := true;;
 for i in [1..8] do
     for j in [1..8] do
-        coeffs := NormalCoords(A, SQG_MulPoly(pbw[i], pbw[j])) * Pinv;      # coordinates of e_i e_j in the PBW basis
+        # coordinates of e_i e_j in the PBW basis
+        coeffs := NormalCoords(A, SQG_MulPoly(pbw[i], pbw[j])) * Pinv;     
         homOK  := homOK and IsZero( Lall[i]*Lall[j] - SQG_LinComb(coeffs, Lall) );
     od;
 od;
 Verify("L_{e_i} L_{e_j} = L_{e_i e_j} for all 64 pairs (homomorphism)", homOK);
 
 #############################################################################
-##  [cell 78, markdown]
+##  [cell 80, markdown]
 ##
 ## ## 15. Plugging in a value of $q_{12}$
 ##
@@ -696,7 +718,7 @@ Verify("L_{e_i} L_{e_j} = L_{e_i e_j} for all 64 pairs (homomorphism)", homOK);
 ## (i.e. `E(3)`) and the same code applies.
 #############################################################################
 
-# --- [cell 79, code] ---
+# --- [cell 81, code] ---
 # Value of a scalar f in Q(q12) at q12 = val  (entries that are already numbers are returned unchanged).
 SQG_SpecializeScalar := function(f, val)
     local num, den;
@@ -711,7 +733,7 @@ SQG_SpecializeScalar := function(f, val)
     return num / den;
 end;;
 
-# --- [cell 80, code] ---
+# --- [cell 82, code] ---
 # Matrix over Q(q12)  ->  matrix over Q (or CF(n)) at q12 = val.
 SQG_SpecializeMat := function(M, val)
     if IsZero(val) then
@@ -720,7 +742,7 @@ SQG_SpecializeMat := function(M, val)
     return List(M, row -> List(row, f -> SQG_SpecializeScalar(f, val)));
 end;;
 
-# --- [cell 81, code] ---
+# --- [cell 83, code] ---
 # The whole computation (relations, Groebner basis, PBW matrices) for a numerical value q of q12.
 RunPipeline := function(q)
     local rl,
@@ -741,12 +763,12 @@ RunPipeline := function(q)
     return rec( A := Aq, pbw := pb, L1 := M1, L2 := M2, L12 := M1*M2 - q*M2*M1 );
 end;;
 
-# --- [cell 82, code] ---
+# --- [cell 84, code] ---
 # Example: q12 = 3  (then q21 = -1/3).
 Print("L_x1 at q12 = 3:\n");   Display(SQG_SpecializeMat(L1, 3));
 Print("\nL_x12 at q12 = 3:\n"); Display(SQG_SpecializeMat(L12, 3));
 
-# --- [cell 83, code] ---
+# --- [cell 85, code] ---
 # Cross-check: specialization of the generic matrices = computation from scratch, for several values of q12.
 for val in [ 3, 1, 2, -1, 5/7, -3/2 ] do
     R  := RunPipeline(val);
@@ -754,13 +776,21 @@ for val in [ 3, 1, 2, -1, 5/7, -3/2 ] do
           and SQG_SpecializeMat(L1,  val) = R.L1
           and SQG_SpecializeMat(L2,  val) = R.L2
           and SQG_SpecializeMat(L12, val) = R.L12
-          and R.L1 = SQG_ClosedL1(val) and R.L2 = SQG_ClosedL2(val) and R.L12 = SQG_ClosedL12(val);
-    Print("  q12 = ", val, ",  q21 = ", -1/val, ":  dim = ", R.A.dim, ",  specialization = recomputation = closed form: ", ok, "\n");
-    if not ok then Error("cross-check failed for q12 = ", val); fi;
+          and R.L1 = SQG_ClosedL1(val) 
+          and R.L2 = SQG_ClosedL2(val) 
+          and R.L12 = SQG_ClosedL12(val);
+    Print("  q12 = ", val, 
+          ",  q21 = ", -1/val, 
+          ":  dim = ", R.A.dim, 
+          ",  specialization = recomputation = closed form: ", ok, 
+          "\n");
+    if not ok then 
+        Error("cross-check failed for q12 = ", val); 
+    fi;
 od;
 
 #############################################################################
-##  [cell 84, markdown]
+##  [cell 86, markdown]
 ##
 ## ## 16. Using another basis (change of basis)
 ##
@@ -773,7 +803,7 @@ od;
 ## The cell checks this similarity formula, so you can move matrices between bases without recomputing them.
 #############################################################################
 
-# --- [cell 85, code] ---
+# --- [cell 87, code] ---
 # The PBW basis in the order x1^a x12^b x2^c  (a,b,c in {0,1}, lexicographic).
 pbw2 := [ one,                                  # 1
           x2,                                   # x2
@@ -785,7 +815,7 @@ pbw2 := [ one,                                  # 1
           SQG_MulPoly(SQG_MulPoly(x1, x12), x2) # x1 x12 x2
         ];;
 
-# --- [cell 86, code] ---
+# --- [cell 88, code] ---
 pbw2Names := [ 
       "1", 
       "x2", 
@@ -797,34 +827,38 @@ pbw2Names := [
       "x1x12x2"
 ];;
 
-# --- [cell 87, code] ---
+# --- [cell 89, code] ---
 Print("det of the change of basis from normal monomials: ", DeterminantMat(CoordMat(A, pbw2)), "\n");
 Print("Basis order: ", pbw2Names, "\n");
 
-# --- [cell 88, code] ---
+# --- [cell 90, code] ---
 L1b := LeftMat(A, x1, pbw2);;
 L2b := LeftMat(A, x2, pbw2);;
-Print("\nNonzero entries of L_x1 in this basis:\n");  SQG_ShowNonzero(L1b);
-Print("Nonzero entries of L_x2 in this basis:\n");    SQG_ShowNonzero(L2b);
+Print("\nNonzero entries of L_x1 in this basis:\n");
+SQG_ShowNonzero(L1b);
+Print("Nonzero entries of L_x2 in this basis:\n");
+SQG_ShowNonzero(L2b);
 
-# --- [cell 89, code] ---
-# Similarity:  L' = T^-1 L T  with T = C^t  and  C = P2 * P^-1  (rows = coordinates of the new basis in the board PBW basis).
+# --- [cell 91, code] ---
+# Similarity:  L' = T^-1 L T  with T = C^t  and  C = P2 * P^-1  
+# (rows = coordinates of the new basis in the board PBW basis).
 C := CoordMat(A, pbw2) * CoordMat(A, pbw)^-1;;
 T := TransposedMat(C);;
 Verify("L_x1' = T^-1 L_x1 T", IsZero(L1b - T^-1 * L1 * T));
 Verify("L_x2' = T^-1 L_x2 T", IsZero(L2b - T^-1 * L2 * T));
 
-# --- [cell 90, code] ---
+# --- [cell 92, code] ---
 # The basis of normal monomials itself (here the change-of-basis matrix is the identity).
 Bpolys := List(A.B, m -> [ [ m ], [ 1 ] ]);;
 LB1 := LeftMat(A, x1, Bpolys);;
 LB2 := LeftMat(A, x2, Bpolys);;
 Print("Basis of normal monomials: ", A.B, "\n");
-Print("\nNonzero entries of L_x1 in the normal-monomial basis (note the Laurent entry in L_x2):\n");  SQG_ShowNonzero(LB1);
+Print("\nNonzero entries of L_x1 in the normal-monomial basis (note the Laurent entry in L_x2):\n");  
+SQG_ShowNonzero(LB1);
 Print("Nonzero entries of L_x2 in the normal-monomial basis:\n");  SQG_ShowNonzero(LB2);
 
 #############################################################################
-##  [cell 91, markdown]
+##  [cell 93, markdown]
 ##
 ## ## 17. The Verma module: $y_1$, $y_2$, $K_i$ and $y_{\mathrm{top}}x_{\mathrm{top}}$
 ##
@@ -841,14 +875,16 @@ Print("Nonzero entries of L_x2 in the normal-monomial basis:\n");  SQG_ShowNonze
 ## `SQG_YAction(i, p)` applies the formula to a polynomial, and `YMat(A, i, basis)` gives the matrix of $y_i$ in `basis` (column convention of §4).
 #############################################################################
 
-# --- [cell 92, code] ---
-# kappa_i = scalar by which K_i acts on the top vector v  (kappa_{i,beta} = chi_i(u) * lambda(g_i)).
+# --- [cell 94, code] ---
+# kappa_i = scalar by which K_i acts on the top vector v  
+# (kappa_{i,beta} = chi_i(u) * lambda(g_i)).
 kappa1 := Indeterminate(Rationals, "kappa1");;
 kappa2 := Indeterminate(Rationals, "kappa2");;
 kappa  := [ kappa1, kappa2 ];;
 
-# --- [cell 93, code] ---
-# Action of y_i on a polynomial p (applied to the top vector v): formula in the text above.
+# --- [cell 95, code] ---
+# Action of y_i on a polynomial p (applied to the top vector v): 
+# formula in the text above.
 SQG_YAction := function(i, p)
     local mons, cfs, m, w, k, pre, suf;
     mons := [];  cfs := [];
@@ -856,9 +892,12 @@ SQG_YAction := function(i, p)
         w := p[1][m];
         for k in [1..Length(w)] do
             if w[k] = i then
-                pre := Product(w{[1..k-1]},          j -> qmat[j][i]);                  # y_i passes x_j: factor q_{j,i}
-                suf := Product(w{[k+1..Length(w)]},  j -> qmat[i][j] * qmat[j][i]);     # K_i passes x_j: factor q_ij q_ji
-                Add(mons, Concatenation(w{[1..k-1]}, w{[k+1..Length(w)]}));             # delete the letter a_k
+                # y_i passes x_j: factor q_{j,i}
+                pre := Product(w{[1..k-1]},          j -> qmat[j][i]);      
+                # K_i passes x_j: factor q_ij q_ji
+                suf := Product(w{[k+1..Length(w)]},  j -> qmat[i][j] * qmat[j][i]);
+                # delete the letter a_k
+                Add(mons, Concatenation(w{[1..k-1]}, w{[k+1..Length(w)]}));             
                 Add(cfs,  p[2][m] * pre * (1 - kappa[i] * suf));
             fi;
         od;
@@ -867,7 +906,7 @@ SQG_YAction := function(i, p)
     return [ mons, cfs ];
 end;;
 
-# --- [cell 94, code] ---
+# --- [cell 96, code] ---
 # Matrix of y_i on V(beta) in the given basis of B(V).
 YMat := function(A, i, basis)
     local Pinv;
@@ -875,20 +914,20 @@ YMat := function(A, i, basis)
     return TransposedMat( List(basis, e -> NormalCoords(A, SQG_YAction(i, e)) * Pinv) );
 end;;
 
-# --- [cell 95, code] ---
+# --- [cell 97, code] ---
 Y1 := YMat(A, 1, pbw);;
 Y2 := YMat(A, 2, pbw);;
 
-# --- [cell 96, code] ---
+# --- [cell 98, code] ---
 Print("Nonzero entries of Y_1 (symbolic kappa1, q12):\n");
 SQG_ShowNonzero(Y1);
 
-# --- [cell 97, code] ---
+# --- [cell 99, code] ---
 Print("Nonzero entries of Y_2:\n");
 SQG_ShowNonzero(Y2);
 
 #############################################################################
-##  [cell 98, markdown]
+##  [cell 100, markdown]
 ##
 ## ### Checks: the module structure
 ##
@@ -897,19 +936,19 @@ SQG_ShowNonzero(Y2);
 ## * $Y_i^2=0$, and $Y_i$ lowers the $\mathbb Z^2$-degree by $e_i$.
 #############################################################################
 
-# --- [cell 99, code] ---
+# --- [cell 101, code] ---
 # K_i: diagonal matrices, kappa_i * prod_j (q_ij q_ji)^(d_j) on the vector of degree d.
 Kmat := List([1,2], i -> DiagonalMat(List(deg, d -> kappa[i] * Product([1,2], j -> (qmat[i][j]*qmat[j][i])^d[j]))));;
 
-# --- [cell 100, code] ---
+# --- [cell 102, code] ---
 Print("K_1 = kappa1 * diag", List(deg, d -> (-1)^d[2]), "\n");
 Print("K_2 = kappa2 * diag", List(deg, d -> (-1)^d[1]), "\n");
 
-# --- [cell 101, code] ---
+# --- [cell 103, code] ---
 Verify("y_i is well defined: it maps the relations (Groebner basis) to 0",
        ForAll(A.GB, g -> ForAll([1,2], i -> IsZero(NormalCoords(A, SQG_YAction(i, g))))));
 
-# --- [cell 102, code] ---
+# --- [cell 104, code] ---
 Lx   := [ L1, L2 ];;
 Ymat := [ Y1, Y2 ];;
 Id8  := IdentityMat(8) * One(q12);;
@@ -920,23 +959,31 @@ Kd := function(i, j)
                return 0; 
 end;;
 
-# --- [cell 103, code] ---
+# --- [cell 105, code] ---
 for i in [1,2] do
     for j in [1,2] do
-        Verify(Concatenation("y", String(i), " x", String(j), " - q", String(j), String(i),
-                             " x", String(j), " y", String(i), " = delta (1 - K", String(i), ")"),
-               IsZero(Ymat[i]*Lx[j] - qmat[j][i]*Lx[j]*Ymat[i] - Kd(i,j)*(Id8 - Kmat[i])));
+        condition:= Ymat[i]*Lx[j] - 
+                    qmat[j][i]*Lx[j]*Ymat[i] - 
+                    Kd(i,j)*(Id8 - Kmat[i]);;
+        Verify(
+             Concatenation("y", String(i), 
+                           " x", String(j), 
+                           " - q", String(j), String(i),
+                           " x", String(j), 
+                           " y", String(i), 
+                           " = delta (1 - K", String(i), ")"),
+               IsZero(condition));
     od;
 od;
 
-# --- [cell 104, code] ---
+# --- [cell 106, code] ---
 Verify("Y1^2 = 0", IsZero(Y1^2));
 Verify("Y2^2 = 0", IsZero(Y2^2));
 Verify("Y1 has degree (-1,0)", SQG_gradedOK(Y1, [-1,0]));
 Verify("Y2 has degree (0,-1)", SQG_gradedOK(Y2, [0,-1]));
 
 #############################################################################
-##  [cell 105, markdown]
+##  [cell 107, markdown]
 ##
 ## ## 18. The top vector: $y_{\mathrm{top}}x_{\mathrm{top}}$ and the weights where it vanishes
 ##
@@ -948,30 +995,30 @@ Verify("Y2 has degree (0,-1)", SQG_gradedOK(Y2, [0,-1]));
 ## The cell checks that the braided commutator $y_{12}=y_1y_2-q_{12}y_2y_1$ really satisfies $Y_{12}^2=0$ (other candidate coefficients are tested too), that $Y_{\mathrm{top}}=Y_2Y_1Y_2Y_1$ (because $Y_1^2=Y_2^2=0$, so the coefficient in $y_{12}$ does not matter here), and computes $c$.
 #############################################################################
 
-# --- [cell 106, code] ---
+# --- [cell 108, code] ---
 # Which coefficient c makes  Y12 = Y1 Y2 - c Y2 Y1  satisfy Y12^2 = 0 ?
 for cand in [ q12, q21, 1/q12, 1/q21 ] do
     Print("  c = ", cand, ":   Y12^2 = 0 is ", IsZero((Y1*Y2 - cand*Y2*Y1)^2), "\n");
 od;
 
-# --- [cell 107, code] ---
+# --- [cell 109, code] ---
 Y12 := Y1*Y2 - q12*Y2*Y1;;
 Verify("Y12 = Y1 Y2 - q12 Y2 Y1  satisfies  Y12^2 = 0", IsZero(Y12^2));
 
-# --- [cell 108, code] ---
+# --- [cell 110, code] ---
 Ytop := Y2 * Y12 * Y1;;
 Verify("Y_top = Y2 Y12 Y1 = Y2 Y1 Y2 Y1  (since Y1^2 = Y2^2 = 0)", IsZero(Ytop - Y2*Y1*Y2*Y1));
 Verify("the only nonzero entry of Y_top is (1,8)",
        Filtered(Cartesian([1..8], [1..8]), p -> not IsZero(Ytop[p[1]][p[2]])) = [ [1,8] ]);
 
-# --- [cell 109, code] ---
+# --- [cell 111, code] ---
 Xtop := L2 * L12 * L1;;                 # = E_{8,1}
 YX   := Ytop * Xtop;;
 cc   := Ytop[1][8];;                    # the scalar c(beta):  Y_top X_top = c E_{1,1}
 E11  := NullMat(8, 8);;  E11[1][1] := 1;;
 Verify("Y_top X_top = c * E_{1,1}", IsZero(YX - cc * E11));
 
-# --- [cell 110, code] ---
+# --- [cell 112, code] ---
 # Factorization:  c = -2 q12^-2 (1 - kappa1)(1 - kappa2)(1 + kappa1 kappa2).
 R3 := PolynomialRing(Rationals, [ q12, kappa1, kappa2 ]);;
 Print("\nDenominator of c: ", DenominatorOfRationalFunction(cc), "\n");
@@ -980,7 +1027,7 @@ Verify("c = -2 q12^-2 (1-kappa1)(1-kappa2)(1+kappa1 kappa2)",
        IsZero(cc + 2 * q12^-2 * (1 - kappa1) * (1 - kappa2) * (1 + kappa1*kappa2)));
 
 #############################################################################
-##  [cell 111, markdown]
+##  [cell 113, markdown]
 ##
 ## ### Weights where $c(\beta)$ vanishes, and the simple quotient
 ##
@@ -990,25 +1037,36 @@ Verify("c = -2 q12^-2 (1-kappa1)(1-kappa2)(1+kappa1 kappa2)",
 ## numerical values $(q_{12},\kappa_1,\kappa_2)$ into the matrices (`SQG_SpecializeAt`) and computes the Hilbert series of $\mathsf L(\beta)$: its degree $-k$ part has dimension equal to the rank of the matrix of top components $(Y_{u_1}\cdots Y_{u_k})_{1,j}$, over all words $u$ of length $k$ and all basis vectors $e_j$ of degree $k$ (this is the Shapovalov form restricted to degree $k$).
 #############################################################################
 
-# --- [cell 112, code] ---
+# --- [cell 114, code] ---
 # Substitute numerical values for the indeterminates in a matrix over Q(q12, kappa1, kappa2).
 SQG_SpecializeAt := function(M, vals)
     local f;
     f := function(x)
         local num, den;
-        if not IsRationalFunction(x) then return x; fi;
+        if not IsRationalFunction(x) then
+            return x;
+        fi;
         num := Value(NumeratorOfRationalFunction(x),   [ q12, kappa1, kappa2 ], vals);
         den := Value(DenominatorOfRationalFunction(x), [ q12, kappa1, kappa2 ], vals);
-        if IsZero(den) then Error("a pole at the values ", vals); fi;
+        if IsZero(den) then
+            Error("a pole at the values ", vals);
+        fi;
         return num / den;
     end;
     return List(M, row -> List(row, f));
 end;;
 
-# --- [cell 113, code] ---
+# --- [cell 115, code] ---
 # Hilbert series of the simple quotient L(beta): rank of the top components in each degree.
 SQG_SimpleHilbert := function(vals)
-    local Yn, h, k, cols, rows, u, W, i;
+    local Yn, 
+           h,
+           k,
+           cols,
+           rows,
+           u,
+           W,
+           i;
     Yn := [ SQG_SpecializeAt(Y1, vals), SQG_SpecializeAt(Y2, vals) ];
     h  := [];
     for k in [0..4] do
@@ -1024,7 +1082,7 @@ SQG_SimpleHilbert := function(vals)
     return h;
 end;;
 
-# --- [cell 114, code] ---
+# --- [cell 116, code] ---
 # Examples (q12 = 2).  Each line: (kappa1, kappa2), the value of c, the Hilbert series and dimension of L(beta).
 Print("   kappa1  kappa2        c     Hilbert series of L   dim\n");
 for kk in [ [2,3], [-1,-1], [-1,3], [1,3], [2,1], [2,-1/2], [3,-1/3], [1,-1], [-1,1], [1,1] ] do
@@ -1035,7 +1093,7 @@ for kk in [ [2,3], [-1,-1], [-1,3], [1,3], [2,1], [2,-1/2], [3,-1/3], [1,-1], [-
 od;
 
 #############################################################################
-##  [cell 115, markdown]
+##  [cell 117, markdown]
 ##
 ## Reading the table (the sample values are one for each possible situation; $c\neq0$ gives the full Verma module, dimension $8$):
 ##
@@ -1052,7 +1110,7 @@ od;
 #############################################################################
 
 #############################################################################
-##  [cell 116, markdown]
+##  [cell 118, markdown]
 ##
 ## ## 19. Adapting the notebook to another Nichols algebra
 ##
@@ -1077,7 +1135,8 @@ od;
 ## | `SGrobner`, `BaseQA`, `DimQA` (GBNP) | Gröbner basis, normal monomials and dimension, bundled inline into the record `A := rec( GB, B, dim, one )` (§8) |
 ## | `NormalCoords(A, p)` | coordinates of `p` in the normal monomials |
 ## | `CoordMat(A, basis)` | change-of-basis matrix from the normal monomials to `basis` |
-## | `LeftMat(A, x, basis)`, `RightMat(A, x, basis)` | matrix of $y\mapsto xy$, $y\mapsto yx$ (column convention) |
+## | `LeftMat(A, x, basis)` | matrix of $y\mapsto xy$, $y\mapsto yx$ (column convention) |
+## | `RightMat(A, x, basis)` |                                                           |
 ## | `SQG_SpecializeMat(M, val)` | substitute `q12 = val` in a matrix over $\mathbb Q(q_{12})$ |
 ## | `RunPipeline(val)` | recompute everything from scratch at `q12 = val` |
 ## | `SQG_SkewDer(i, p, qm)` | skew derivation $\partial_i$ for the braiding matrix `qm` |

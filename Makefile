@@ -71,7 +71,7 @@ CHECK_OUTPUT_TARGETS := $(patsubst notebook/%.ipynb,check-outputs/%,$(NOTEBOOKS)
 KERNEL_TARGETS := $(patsubst notebook/%.ipynb,test-kernel/%,$(NOTEBOOKS))
 
 .PHONY: help all test check gap pdf image rebuild-image shell jupyter notebook url stop logs bg follow jobs cancel info print-image \
-        test-scripts test-notebooks test-kernel check-gap execute check-outputs \
+        hooks unhooks test-scripts test-notebooks test-kernel check-gap execute check-outputs \
         check-versions update-versions lock todo release-check clean distclean \
         $(CHECK_GAP_TARGETS) $(EXECUTE_TARGETS) $(CHECK_OUTPUT_TARGETS) $(KERNEL_TARGETS)
 
@@ -239,6 +239,22 @@ build/pdf/%.pdf: tex/%.tex $(TEX_INPUTS) | $(IMAGE_DEP)
 check: test pdf ## The complete validation is run: tests and TeX compilation (as in CI)
 
 all: gap pdf ## The .g files and the PDFs are brought up to date
+
+# ---------------------------------------------------------------------------------------
+# Git hooks
+# ---------------------------------------------------------------------------------------
+
+hooks: ## The git hooks are installed (pre-commit: .g files follow the notebooks; pre-push: the checks of CI are run)
+	@git rev-parse --git-dir >/dev/null 2>&1 || { echo "this directory is not a git repository"; exit 1; }
+	@chmod +x scripts/git-hooks/*
+	@git config core.hooksPath scripts/git-hooks
+	@echo "git hooks installed (core.hooksPath = scripts/git-hooks):"
+	@echo "  pre-commit  the .g file of every notebook is regenerated and added to the commit"
+	@echo "  pre-push    the pushed commit is checked as CI does it (make test); git push --no-verify skips it"
+
+unhooks: ## The git hooks are uninstalled
+	@git config --unset core.hooksPath || true
+	@echo "git hooks uninstalled"
 
 # ---------------------------------------------------------------------------------------
 # Versions

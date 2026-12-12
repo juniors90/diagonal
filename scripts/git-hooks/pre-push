@@ -1,0 +1,62 @@
+#!/bin/sh
+# ---------------------------------------------------------------------------------------
+# pre-push hook of the project (installed with `make hooks`).
+#
+# The commits that are about to be pushed are checked exactly as GitHub Actions checks
+# them: the committed files (and nothing else) are exported to a temporary directory, and
+# `make test` is run there. A push that CI would reject is therefore stopped on this
+# computer, where the problem can be repaired without waiting for a remote run.
+#
+# Local changes that are not committed and local files that are not versioned (tex/, the
+# stored .g files that were edited by hand, ...) cannot hide or cause a failure: they are
+# not part of the export. Tags and the deletion of branches are not checked.
+#
+#   git push --no-verify     skips the check for one push
+#   SKIP_PREPUSH=1 git push  does the same
+#   PREPUSH_TARGET=check-gap git push   runs another target of the Makefile (default: test)
+# ---------------------------------------------------------------------------------------
+
+set -u
+
+if [ -n "${SKIP_PREPUSH:-}" ]; then
+    echo "pre-push: the check was skipped (SKIP_PREPUSH is set)."
+    exit 0
+fi
+
+target=${PREPUSH_TARGET:-test}
+root=$(git rev-parse --show-toplevel)
+cd "$root" || exit 1
+
+# The variables that git sets for a hook would redirect every git command of the tests (and
+# of a Docker-less run) to this repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES \
+      GIT_PREFIX GIT_COMMON_DIR GIT_NAMESPACE GIT_QUARANTINE_PATH
+
+checked=" "
+status=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    case "$local_ref" in refs/tags/*) continue ;; esac
+    case "$local_sha" in *[!0]*) ;; *) continue ;; esac          # all zeros: a branch is deleted
+    case "$checked" in *" $local_sha "*) continue ;; esac        # the same commit is checked once
+    checked="$checked$local_sha "
+
+    short=$(git rev-parse --short "$local_sha")
+    tmp=$(mktemp -d "${TMPDIR:-/tmp}/diagonal-pre-push.XXXXXX") || exit 1
+    git archive "$local_sha" | tar -x -C "$tmp" || { rm -rf "$tmp"; exit 1; }
+
+    echo "pre-push: commit $short is being checked as CI does (make $target); this can take a few minutes."
+    if make -C "$tmp" "$target" < /dev/null; then
+        echo "pre-push: commit $short passed."
+    else
+        status=1
+        echo "pre-push: the checks FAILED for commit $short; the push was cancelled." >&2
+        echo "pre-push: typical repairs: 'make execute' (stored outputs of the notebooks), 'make gap'" >&2
+        echo "pre-push: (.g files); then commit again. 'make test' repeats the same checks here." >&2
+        echo "pre-push: To push anyway: git push --no-verify" >&2
+    fi
+    rm -rf "$tmp"
+    [ "$status" = 0 ] || break
+done
+
+exit "$status"

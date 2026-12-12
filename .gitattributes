@@ -11,6 +11,7 @@
 *.ipynb text eol=lf
 *.md text eol=lf
 Makefile text eol=lf
+scripts/git-hooks/* text eol=lf
 Dockerfile text eol=lf
 .dockerignore text eol=lf
 .gitignore text eol=lf

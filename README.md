@@ -18,8 +18,9 @@ so that the results do not depend on the versions of the tools installed on a pa
 | `gap/` | Plain `.g` files that are generated from the notebooks (never edited by hand). |
 | `tex/` | **Local and optional**: private LaTeX notes. The directory is ignored by Git, so a clone does not have it (see [Local TeX notes](#local-tex-notes)). |
 | `scripts/` | Python scripts (standard library only) and the shell launcher of the background runs that are called by the Makefile. |
+| `scripts/git-hooks/` | The git hooks (`pre-commit`, `pre-push`) that are installed with `make hooks` (see [Git hooks](#git-hooks)). |
 | `scripts/docker/` | The installation scripts, the dependency lists and the kernel launcher of the Docker image (`apt-packages.txt`, `requirements.txt`, `requirements.lock`, `gapkernel.py`, `check_pdf_export.sh`). |
-| `tests/` | Unit tests of the scripts, of the kernel launcher and of the background runs. |
+| `tests/` | Unit tests of the scripts, of the kernel launcher, of the background runs and of the git hooks. |
 | `versions.env` | The pinned versions and checksums of GAP and GBNP. |
 | `Dockerfile` | The definition of the image in which everything is run. |
 | `Makefile` | The single entry point of the project. |
@@ -51,6 +52,7 @@ takes several minutes and downloads about 3 GB). Later runs reuse the image.
 
 ```
 make help      # the list of targets is shown
+make hooks     # once per clone: the .g files follow the notebooks at every commit, and every push is checked
 make test      # unit tests, generated .g files and notebooks are verified
 make pdf       # the local notes tex/*.tex, if there are any, are compiled to build/pdf/*.pdf
 make check     # test + pdf: the complete validation, as it is run in CI
@@ -97,6 +99,8 @@ make cancel    # the background run is stopped
 | `check-versions` | It is reported whether newer releases of GAP or GBNP exist. |
 | `update-versions` | `versions.env` is updated to the latest releases. |
 | `lock` | `scripts/docker/requirements.lock` is regenerated from `requirements.txt`. |
+| `hooks` | The git hooks of the project are installed (`git config core.hooksPath scripts/git-hooks`): see [Git hooks](#git-hooks). |
+| `unhooks` | The git hooks are uninstalled. |
 | `todo` | The placeholders (`YOUR-…`, `USER/REPOSITORY`, `CHANGEME`) and the to-do markers (`TODO`, `FIXME`, `XXX`) that are still in the repository are listed. <!-- release-check: ignore --> |
 | `release-check` | It is verified that a release is ready: no placeholders, and `CITATION.cff` and `CHANGELOG.md` agree on the version and the date (see [Releases](#releases)). |
 | `clean` | The `build/` directory is removed, including the logs of the background runs. |
@@ -167,7 +171,8 @@ processed again.
 markdown cells are written as `##` comment blocks. The result contains no timestamps or absolute
 paths, so that the same notebook always yields the same file. The conversion is run with
 `make gap`. The generated files are committed, and `make check-gap` (also part of `make test`)
-fails when a committed file is outdated.
+fails when a committed file is outdated. With the [git hooks](#git-hooks) installed, a `.g` file is
+regenerated automatically at every commit, so that a notebook can be edited freely.
 
 A single notebook can also be converted by hand:
 
@@ -314,6 +319,32 @@ Some details of the implementation:
 
 The worker, the launcher (with a stand-in for GAP and for Docker) and the cancellation of the
 process tree are tested in `tests/test_nbjob.py`.
+
+## Git hooks
+
+The hooks are versioned in `scripts/git-hooks/`. They are installed once per clone with
+
+```
+make hooks      # git config core.hooksPath scripts/git-hooks
+make unhooks    # they are uninstalled
+```
+
+- **`pre-commit`** — the `.g` file of every notebook is regenerated from the notebook that is being
+  committed, and is added to the same commit. The notebook is edited as usual: `git add -A` and
+  `git commit` are enough, and the committed `.g` files can never be outdated. Only Python 3 is
+  needed (no Docker). The content of the index is converted, so that a notebook that is staged
+  only in part (`git add -p`) is handled correctly. A notebook that cannot be converted (invalid
+  JSON, or not a GAP notebook) cancels the commit.
+- **`pre-push`** — the commit that is being pushed is checked as CI checks it: the committed files
+  (and only them) are exported to a temporary directory, and `make test` is run there. Local
+  changes that are not committed, and the local `tex/` notes, can neither hide nor cause a failure.
+  The first run builds the Docker image; afterwards the check takes a few minutes. When it fails,
+  the push is cancelled and the failing step is shown. Typical repairs are `make execute` (the
+  outputs stored in the notebooks are refreshed) and `make gap`.
+
+Both hooks can be skipped when it is really necessary: `git commit --no-verify`, `git push
+--no-verify`, or `SKIP_PREPUSH=1 git push`. The target that the `pre-push` hook runs can be changed
+with `PREPUSH_TARGET` (default: `test`).
 
 ## Dependencies on GBNP
 
