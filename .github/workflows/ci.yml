@@ -30,12 +30,18 @@ jobs:
       - name: Repository is checked out
         uses: actions/checkout@v4
 
+      - name: Disk space is freed (the image and its build cache are large)
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
       - name: Image name is determined
         id: image
         run: echo "tag=$(make -s print-image)" >> "$GITHUB_OUTPUT"
 
       - name: Pinned versions are loaded
-        run: grep -E '^[A-Z_]+=' versions.env >> "$GITHUB_ENV"
+        run: grep -E '^[A-Z][A-Z0-9_]*=' versions.env >> "$GITHUB_ENV"
 
       - name: Docker Buildx is set up
         uses: docker/setup-buildx-action@v3

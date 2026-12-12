@@ -563,6 +563,19 @@ class RepositoryLayoutTest(unittest.TestCase):
         self.assertIn("{connection_file}", installer)
         self.assertTrue((ROOT / "scripts" / "docker" / "gapkernel.py").is_file())
 
+    def test_ci_loads_every_key_of_versions_env(self):
+        # The workflow appends the lines of versions.env that match a pattern to $GITHUB_ENV, and the
+        # image is built from those variables. A pattern without digits dropped GAP_SHA256 and GBNP_SHA256.
+        workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+        found = re.search(r"grep -E '([^']+)' versions\.env >> \"\$GITHUB_ENV\"", workflow)
+        self.assertIsNotNone(found, "the step that loads versions.env was not found")
+        pattern = re.compile(found.group(1))
+        lines = [line for line in (ROOT / "versions.env").read_text().splitlines() if line and not line.startswith("#")]
+        self.assertEqual({line.split("=")[0] for line in lines if pattern.match(line)}, set(lv.KEYS))
+        for key in lv.KEYS:
+            with self.subTest(key=key):
+                self.assertIn("%s=${{ env.%s }}" % (key, key), workflow, "the key is passed to the image build")
+
     def test_image_can_export_notebooks_to_pdf(self):
         # nbconvert needs pandoc for the Markdown cells and XeLaTeX for the PDF ("Download as PDF via LaTeX").
         dockerfile = (ROOT / "Dockerfile").read_text()
