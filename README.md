@@ -1,4 +1,7 @@
+# Nichols algebras of diagonal type — thesis workspace
+
 [![CI](https://github.com/juniors90/diagonal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/juniors90/diagonal/actions/workflows/ci.yml)
+[![LieGroup | FAMAF](https://img.shields.io/badge/LieGroup-FAMAF-ffda00)](https://teoriadelie.famaf.unc.edu.ar/)
 ![GAP](https://img.shields.io/badge/GAP-4.16.1-blue)
 ![GBNP](https://img.shields.io/badge/GBNP-1.2.0-blue)
 ![Docker](https://img.shields.io/badge/Environment-Docker-2496ED?logo=docker&logoColor=white)
@@ -13,8 +16,6 @@
 [![Commit activity](https://img.shields.io/github/commit-activity/m/juniors90/diagonal)](https://github.com/juniors90/diagonal/graphs/commit-activity)
 [![Latest release](https://img.shields.io/github/v/release/juniors90/diagonal?display_name=tag)](https://github.com/juniors90/diagonal/releases/latest)
 [![GitHub tag](https://img.shields.io/github/v/tag/juniors90/diagonal?sort=semver)](https://github.com/juniors90/diagonal/tags)
-
-# Nichols algebras of diagonal type — thesis workspace
 
 This repository contains the computations of a thesis on Hopf algebras and Nichols algebras of
 diagonal type. They are carried out in [GAP](https://www.gap-system.org/) with the package
