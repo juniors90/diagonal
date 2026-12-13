@@ -12,26 +12,26 @@ reflected in `CITATION.cff` (`version` and `date-released`); `make release-check
 
 ### Added
 
-- Notebook `notebook/nichols_dim_8_documented.ipynb`: the Nichols algebra of dimension 8 of type
-  A2 (braiding parameter `q12` indeterminate) is computed in GAP with GBNP: Groebner basis, PBW
-  basis, change-of-basis matrix, matrices of `x1`, `x2` and `y1`, `y2` on the Verma module, and the
-  scalar `c(beta)` of `y_top x_top`. The notebook contains 47 checks.
-- Notebook `notebook/nichols_dim_8_documented_sqg.ipynb`: the same computation in layers; the
-  functions that do not depend on GBNP carry the prefix `SQG_`, so that they can be packaged later
-  without adding GBNP as a dependency.
-- Declarative pipeline from notebooks to GAP scripts: `make gap` generates `gap/*.g` and the tests
-  verify that the committed files are up to date; `make execute` refreshes the stored outputs.
-- Docker image with GAP 4.16.1 and GBNP 1.2.0 (versions pinned in `versions.env`), a locked Python
-  environment and the Jupyter kernel `gapcito`, started by a supervised launcher.
-- JupyterLab in the background (`make jupyter`, `make url`, `make stop`, `make logs`) and the
-  classic Jupyter Notebook as a secondary interface (`make notebook`).
-- PDF export of the notebooks from Jupyter ("PDF via LaTeX") and with `jupyter nbconvert --to pdf`:
-  the image contains `pandoc` and XeLaTeX, and the build checks the export.
-- Git hooks (`make hooks`): `pre-commit` regenerates the `.g` file of every notebook and adds it to
-  the commit, and `pre-push` runs the checks of CI on the commit that is pushed.
-- Background runs of a notebook with a live log (`make bg`, `make follow`, `make jobs`,
-  `make cancel`).
-- Test suite (`make test`) and complete validation (`make check`), both also run by the GitHub
-  Actions workflow.
-- `make todo` and `make release-check` to find what is still to be completed before a release.
-- `LICENSE` (GPL-3.0) and `CITATION.cff`.
+- **Rank-2 Nichols algebra of Cartan type A2 (dimension 8).**
+  - `notebook/nichols_dim_8_documented.ipynb`: a documented computation over the rational
+    function field $\mathbb{Q}(q_{12})$, with $q_{21}=-q_{12}^{-1}$. It constructs the
+    Gröbner basis, determines the dimension and Hilbert series, verifies the PBW basis
+    and its change-of-basis matrix, and computes the regular representation. It also
+    constructs the matrices of the generators on the Verma module and computes the
+    scalar $c(\beta)$ associated with $y_{\mathrm{top}}x_{\mathrm{top}}$.
+  - `notebook/nichols_dim_8_documented_sqg.ipynb`: the same rank-2 example, organized
+    in layers to separate the general computational tools from the GBNP-dependent
+    routines. Functions independent of GBNP are identified by the prefix `SQG_`.
+
+- **Rank-3 Nichols algebra of Cartan type A3 (dimension 64).**
+  - `notebook/nichols_dim_64_documented_sqg.ipynb`: the rank-3 counterpart, over the
+    rational function field $\mathbb{Q}(q_{12},q_{23},q_{13})$. It constructs the six
+    positive root vectors and the defining relations, computes the Gröbner basis,
+    dimension and Hilbert series, and verifies the PBW basis. It also establishes
+    computationally that the algebra defined by the relations is the Nichols algebra,
+    computes the regular representation and the Verma module matrices, and determines
+    the scalar $c(\beta)$ and the corresponding simple quotient.
+
+Both examples are treated at $q=-1$. Their dimensions are respectively
+$2^3=8$ and $2^6=64$, corresponding to the three positive roots of $A_2$
+and the six positive roots of $A_3$.
