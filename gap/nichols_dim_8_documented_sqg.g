@@ -996,14 +996,17 @@ Verify("Y2 has degree (0,-1)", SQG_gradedOK(Y2, [0,-1]));
 #############################################################################
 
 # --- [cell 108, code] ---
-# Which coefficient c makes  Y12 = Y1 Y2 - c Y2 Y1  satisfy Y12^2 = 0 ?
+# Which coefficient c makes
+# Y12 = Y1 Y2 - c Y2 Y1  satisfy Y12^2 = 0 ?
 for cand in [ q12, q21, 1/q12, 1/q21 ] do
-    Print("  c = ", cand, ":   Y12^2 = 0 is ", IsZero((Y1*Y2 - cand*Y2*Y1)^2), "\n");
+    condition := IsZero((Y1*Y2 - cand*Y2*Y1)^2);;
+    Print("  c = ", cand, ":   Y12^2 = 0 is ", condition, "\n");
 od;
 
 # --- [cell 109, code] ---
 Y12 := Y1*Y2 - q12*Y2*Y1;;
-Verify("Y12 = Y1 Y2 - q12 Y2 Y1  satisfies  Y12^2 = 0", IsZero(Y12^2));
+condition := IsZero(Y12^2);;
+Verify("Y12 = Y1 Y2 - q12 Y2 Y1  satisfies  Y12^2 = 0", condition);
 
 # --- [cell 110, code] ---
 Ytop := Y2 * Y12 * Y1;;
@@ -1125,6 +1128,11 @@ od;
 ## For skew derivations, the Nichols-ideal check of §7 works for any diagonal braiding matrix `qm` via `SQG_SkewDer(i, p, qm)`.
 ## Cases that need a coefficient field other than $\mathbb Q(q_{12})$ (roots of unity: `CF(n)`, or finite fields) also run through the same functions as long as the coefficients support
 ## `*` and `^-1`.
+#############################################################################
+
+#############################################################################
+##  [cell 119, markdown]
+##
 ##
 ## ### Quick reference
 ##
