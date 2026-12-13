@@ -56,6 +56,20 @@ Notebooks currently kept in `notebook/`:
   functions that do not need GBNP carry the prefix `SQG_` and are the candidates for a future
   package, whereas the functions that call GBNP are kept without the prefix (see
   [Dependencies on GBNP](#dependencies-on-gbnp)).
+- `nichols_dim_64_documented_sqg.ipynb` is the rank-3 counterpart: the Nichols algebra of type A3
+  at q = -1 (dimension 64) with generic parameters `q12`, `q23` and `q13`. The functions are written for
+  any number of generators, the notebook proves with skew derivations that the eight relations define
+  the Nichols algebra, computes the regular representation and the Verma module, finds the closed form of
+  `c(beta)` (one factor per positive root) and the simple quotients, and recomputes the rank-2 algebra
+  with the same functions.
+- `nichols_dim_1024_documented_sqg.ipynb` is the rank-4 counterpart: the Nichols algebra of type A4
+  at q = -1 (dimension 1024) with the parameters `q12`, `q23` and `q34` (the entries between vertices that
+  are not joined are fixed to 1; a numerical check with them different from 1 is included). Because of
+  the size, the change of basis is handled by blocks of the Z^4-grading and the matrices are sparse. The
+  fifteen defining relations are found by a search by multidegree and proved, with skew derivations, to
+  define the Nichols algebra; the notebook computes the regular representation, the Verma module, the
+  closed form of `c(beta)` (ten factors, one per positive root) and the simple quotients on a grid of 256
+  weights, and recomputes the rank-3 algebra with the same functions. A run takes about 4 minutes.
 
 ## Requirements
 

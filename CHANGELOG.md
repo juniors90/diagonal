@@ -8,6 +8,19 @@ reflected in `CITATION.cff` (`version` and `date-released`); `make release-check
 
 ## [Unreleased]
 
+### Added
+
+- **Rank-4 Nichols algebra of Cartan type A4 (dimension 1024).**
+  - `notebook/nichols_dim_1024_documented_sqg.ipynb`: the rank-4 counterpart, over the
+    rational function field $\mathbb{Q}(q_{12},q_{23},q_{34})$ (the entries between vertices
+    that are not joined are fixed to $1$). The change of basis is computed block by block
+    in the $\mathbb{Z}^4$-grading and the matrices are sparse. The fifteen defining relations
+    are found by a search by multidegree and shown, with skew derivations, to define the
+    Nichols algebra. It computes the regular representation, the Verma module, the closed
+    form of $c(\beta)$ with ten factors, the simple quotients on a grid of 256 weights, and
+    recomputes the rank-3 algebra with the same functions. The case $q_{13},q_{24},q_{14}\neq1$
+    is checked at a numerical point.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added

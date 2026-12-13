@@ -643,6 +643,20 @@ class RepositoryLayoutTest(unittest.TestCase):
         self.assertIn("nichols_dim_8_documented_sqg.ipynb", names)
         self.assertTrue((ROOT / "gap" / "nichols_dim_8_documented_sqg.g").is_file())
 
+    def test_the_rank_four_notebook_is_present_and_its_g_file_is_generated(self):
+        names = {path.name for path in (ROOT / "notebook").glob("*.ipynb")}
+        self.assertIn("nichols_dim_1024_documented_sqg.ipynb", names)
+        self.assertTrue((ROOT / "gap" / "nichols_dim_1024_documented_sqg.g").is_file())
+        notebook = json.loads((ROOT / "notebook" / "nichols_dim_1024_documented_sqg.ipynb").read_text())
+        code = "\n".join("".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code")
+        self.assertIn('GBNP.ConfigPrint("x1", "x2", "x3", "x4");', code, "the rank-4 notebook has four generators")
+        self.assertIn("SQG_RootVectorsBy", code)
+        self.assertIn("SQG_BlockBasis", code)
+        self.assertIn("SQG_SpOps", code)
+        for cell in notebook["cells"]:
+            if cell["cell_type"] == "code":
+                self.assertTrue("".join(cell["source"]).isascii(), "the code of the notebook is plain ASCII English")
+
     @unittest.skipUnless((ROOT / "tex" / "informe_dependencias_gbnp.tex").is_file(),
                          "the report is a local note (tex/ is not versioned)")
     def test_the_local_report_matches_the_second_notebook(self):
