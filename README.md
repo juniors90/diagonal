@@ -70,6 +70,22 @@ Notebooks currently kept in `notebook/`:
   define the Nichols algebra; the notebook computes the regular representation, the Verma module, the
   closed form of `c(beta)` (ten factors, one per positive root) and the simple quotients on a grid of 256
   weights, and recomputes the rank-3 algebra with the same functions. A run takes about 4 minutes.
+- `nichols_dim_144_documented_sqg.ipynb` applies the same functions to a Nichols algebra that is not of
+  Cartan type: the algebra of unidentified type ufo(7) (rank 2, dimension 144, braiding over
+  Q(zeta_12)), studied by Andruskiewitsch, Angiono, Mejia and Renz in
+  [arXiv:1608.06395](https://arxiv.org/abs/1608.06395). The free parameter `q12` takes numerical values. The three
+  defining relations are found by a search by multidegree and proved, with skew derivations, to define the Nichols
+  algebra. The notebook proves that `c(beta)` is, as a polynomial in the weight, a constant times the Shapovalov
+  determinant printed in that paper, and compares the simple quotients with the paper: the 47 families of its Table 1
+  (dimension, maximal degree and the family of the twisted module) and the 144 weights of its Example 3.39. The counts
+  of its Table 6 are not reproduced, for a reason that is explained in the notebook (the expanded lists of some
+  families in the paper disagree with its own defining conditions). A run takes about 20 seconds.
+- `nichols_dim_144_documented_sqg_symbolic.ipynb` is the same computation with `q12` an **indeterminate**: all
+  the arithmetic is done over the field of rational functions Q(zeta_12)(q12). It shows that the dependence of
+  `c(beta)` on `q12` is exactly the monomial `q12^-26`, specializes the symbolic matrices at eight numerical
+  values of `q12` and compares them with an independent numerical computation, and repeats the comparison with the
+  paper. Because GAP has no `RankMat` or `NullspaceMat` for matrices over rational functions, the notebook defines
+  its own Gaussian elimination. A run takes about 35 seconds.
 
 ## Requirements
 

@@ -10,6 +10,24 @@ reflected in `CITATION.cff` (`version` and `date-released`); `make release-check
 
 ### Added
 
+- **Nichols algebra of unidentified type ufo(7) (rank 2, dimension 144), as a benchmark against the literature.**
+  - `notebook/nichols_dim_144_documented_sqg.ipynb`: the braiding over $\mathbb{Q}(\zeta_{12})$ of
+    [arXiv:1608.06395](https://arxiv.org/abs/1608.06395), with the free parameter $q_{12}$ at numerical values.
+    The three defining relations are found by a search by multidegree and shown, with skew derivations, to
+    define the Nichols algebra (the paper prints $E_1^2=0$ where $E_1^3=0$ is needed; this is noted in the
+    notebook). The root vectors have heights $3,3,2,4,2$, so the top element is a product of powers of root
+    vectors (`SQG_PowerProduct`). The notebook proves, as an identity of polynomials of bidegree $(12,8)$
+    checked on a $13\times9$ grid, that $c(\beta)$ is a constant times the Shapovalov determinant printed in
+    the paper, for eight values of $q_{12}$; it reproduces the dimension, the maximal degree and the family of
+    $L(\lambda)^\varphi$ of the 47 families of Table 1 and the dimensions at the 144 weights of Example 3.39.
+    Table 6 of the paper is not reproduced: the counts follow from the expanded lists of the families, which
+    disagree with the defining conditions at some weights (listed in the notebook).
+  - `notebook/nichols_dim_144_documented_sqg_symbolic.ipynb`: the same computation with $q_{12}$ an
+    indeterminate, over $\mathbb{Q}(\zeta_{12})(q_{12})$. It shows that $c(\beta)=C_0\,q_{12}^{-26}\,\kappa_1^{12}\kappa_2^{8}\,$Ш
+    exactly, compares the specialization of the symbolic matrices at eight values of $q_{12}$ with the numerical
+    computation, and defines its own `SQG_RankMat`, `SQG_BaseMat` and `SQG_NullspaceMat` because the library
+    functions have no method for matrices of rational functions.
+
 - **Rank-4 Nichols algebra of Cartan type A4 (dimension 1024).**
   - `notebook/nichols_dim_1024_documented_sqg.ipynb`: the rank-4 counterpart, over the
     rational function field $\mathbb{Q}(q_{12},q_{23},q_{34})$ (the entries between vertices
