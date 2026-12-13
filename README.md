@@ -1,3 +1,19 @@
+[![CI](https://github.com/juniors90/diagonal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/juniors90/diagonal/actions/workflows/ci.yml)
+![GAP](https://img.shields.io/badge/GAP-4.16.1-blue)
+![GBNP](https://img.shields.io/badge/GBNP-1.2.0-blue)
+![Docker](https://img.shields.io/badge/Environment-Docker-2496ED?logo=docker&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Notebooks-Jupyter-F37626?logo=jupyter&logoColor=white)
+![LaTeX](https://img.shields.io/badge/Documents-LaTeX-008080)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/juniors90/diagonal)](https://github.com/juniors90/diagonal/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/juniors90/diagonal)](https://github.com/juniors90/diagonal/forks)
+[![GitHub watchers](https://img.shields.io/github/watchers/juniors90/diagonal)](https://github.com/juniors90/diagonal/watchers)
+[![GitHub issues](https://img.shields.io/github/issues/juniors90/diagonal)](https://github.com/juniors90/diagonal/issues)
+[![Last commit](https://img.shields.io/github/last-commit/juniors90/diagonal)](https://github.com/juniors90/diagonal/commits/main)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/juniors90/diagonal)](https://github.com/juniors90/diagonal/graphs/commit-activity)
+[![Latest release](https://img.shields.io/github/v/release/juniors90/diagonal?display_name=tag)](https://github.com/juniors90/diagonal/releases/latest)
+[![GitHub tag](https://img.shields.io/github/v/tag/juniors90/diagonal?sort=semver)](https://github.com/juniors90/diagonal/tags)
+
 # Nichols algebras of diagonal type — thesis workspace
 
 This repository contains the computations of a thesis on Hopf algebras and Nichols algebras of
