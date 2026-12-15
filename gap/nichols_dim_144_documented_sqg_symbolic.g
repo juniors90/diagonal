@@ -205,14 +205,17 @@ SQG_MulPoly := function(p, r)
     return [ mons, cfs ];
 end;;
 
+# --- [cell 15, code] ---
 # p + c * r  (c a scalar).
 SQG_AddPoly := function(p, r, c)
     return [ Concatenation(p[1], r[1]), Concatenation(p[2], List(r[2], z -> c * z)) ];
 end;;
 
+# --- [cell 16, code] ---
 # The generator x_i as a polynomial, and the product of a list of polynomials (left to right).
 SQG_Gen := i -> [ [ [i] ], [ 1 ] ];;
 
+# --- [cell 17, code] ---
 SQG_Product := function(list)
     local result, p;
     result := [ [ [] ], [ 1 ] ];                    # the identity
@@ -222,21 +225,21 @@ SQG_Product := function(list)
     return result;
 end;;
 
-# --- [cell 15, code] ---
+# --- [cell 18, code] ---
 # Example: x1 x2 - 3 x2 x1 .
 x1 := SQG_Gen(1);;  x2 := SQG_Gen(2);;
 p  := SQG_AddPoly(SQG_MulPoly(x1, x2), SQG_MulPoly(x2, x1), -3);;
 PrintNP(p);
 
 #############################################################################
-##  [cell 16, markdown]
+##  [cell 19, markdown]
 ##
 ## **Braiding and braided commutators.** `SQG_BraidingFromDiagram(d, edge, upper)` builds the matrix $(q_{ij})$ from the data of the diagram:
 ## `d[i]` is $q_{ii}$, `edge[i][j]` (for $i<j$) is the edge label $q_{ij}q_{ji}$, and `upper[i][j]` (for $i<j$) is the entry $q_{ij}$ that is chosen (an indeterminate or a number);
 ## then $q_{ji}=\mathrm{edge}_{ij}/q_{ij}$. `SQG_Chi(qm, a, b)` is $\chi(a,b)=\prod_{i,j}q_{ij}^{a_ib_j}$ for multidegrees $a,b$.
 #############################################################################
 
-# --- [cell 17, code] ---
+# --- [cell 20, code] ---
 # The braiding matrix (q_ij) from the generalized Dynkin diagram (at least two vertices).
 #   d     : the vertex labels q_ii.
 #   edge  : edge[i][j] = q_ij * q_ji  for i < j.
@@ -255,6 +258,7 @@ SQG_BraidingFromDiagram := function(d, edge, upper)
     return qm;
 end;;
 
+# --- [cell 21, code] ---
 # chi(a,b) = prod_{i,j} q_ij^(a_i b_j) for the multidegrees a and b.
 SQG_Chi := function(qm, a, b)
     local result, i, j;
@@ -268,7 +272,7 @@ SQG_Chi := function(qm, a, b)
 end;;
 
 #############################################################################
-##  [cell 18, markdown]
+##  [cell 22, markdown]
 ##
 ## The same formulas are needed twice: for **polynomials** (to define the algebra) and for **matrices** (to check that the operators $L_x$, $Y_i$ satisfy the same relations).
 ## To write them only once, the operations are passed as a record `ops` with a product `ops.mul(a, b)` and a combination `ops.add(a, b, c)` $=a+c\,b$:
@@ -276,23 +280,25 @@ end;;
 ## `SQG_AdCBy(ops, qm, x, a, y, b)` is the braided commutator $xy-\chi(a,b)\,yx$, and `SQG_AdC` is its version for polynomials.
 #############################################################################
 
-# --- [cell 19, code] ---
+# --- [cell 23, code] ---
 # The operations on polynomials:  mul(a, b) = a*b   and   add(a, b, c) = a + c*b.
 SQG_PolyOps := rec( mul := SQG_MulPoly,
                     add := SQG_AddPoly );;
 
+# --- [cell 24, code] ---
 # Braided commutator x*y - chi(a,b) y*x of two elements of multidegrees a and b.
 SQG_AdCBy := function(ops, qm, x, a, y, b)
     return ops.add(ops.mul(x, y), ops.mul(y, x), -SQG_Chi(qm, a, b));
 end;;
 
+# --- [cell 25, code] ---
 # The version for polynomials.
 SQG_AdC := function(qm, x, a, y, b)
     return SQG_AdCBy(SQG_PolyOps, qm, x, a, y, b);
 end;;
 
 #############################################################################
-##  [cell 20, markdown]
+##  [cell 26, markdown]
 ##
 ## **Skew derivations.** The Nichols algebra is $T(V)/\mathcal J$, where $\mathcal J$ is the largest ideal such that $\partial_i(\mathcal J)\subseteq\mathcal J$ for the skew derivations
 ## $\partial_1,\dots,\partial_n$ (with $\partial_i(x_j)=\delta_{i,j}$):
@@ -301,7 +307,7 @@ end;;
 ## `SQG_RelationDegree(r, n)` returns the multidegree of a polynomial if all its monomials have the same one (and `fail` otherwise).
 #############################################################################
 
-# --- [cell 21, code] ---
+# --- [cell 27, code] ---
 # Skew derivation d_i of a polynomial p, for the braiding matrix qm  (formula in the text above).
 SQG_SkewDer := function(i, p, qm)
     local mons, cfs, m, k, w, s;
@@ -323,11 +329,13 @@ SQG_SkewDer := function(i, p, qm)
     return [ mons, cfs ];
 end;;
 
+# --- [cell 28, code] ---
 # Multidegree of a word, and of a polynomial whose monomials all have the same one (fail otherwise).
 SQG_MultiDegree := function(w, n)
     return List([1..n], i -> Number(w, a -> a = i));
 end;;
 
+# --- [cell 29, code] ---
 SQG_RelationDegree := function(r, n)
     local degrees;
     degrees := Set(List(r[1], w -> SQG_MultiDegree(w, n)));
@@ -338,13 +346,13 @@ SQG_RelationDegree := function(r, n)
 end;;
 
 #############################################################################
-##  [cell 22, markdown]
+##  [cell 30, markdown]
 ##
 ## **Cancelling fractions.** With rational-function coefficients GAP does not always cancel common factors, so the matrix functions below apply `SQG_Cancel(f)` (numerator and denominator divided by their gcd) to the entries they return.
 ## Here the entries are rational functions of $q_{12}$ and the cancellation is needed.
 #############################################################################
 
-# --- [cell 23, code] ---
+# --- [cell 31, code] ---
 # A rational function in lowest terms (numerator and denominator divided by their gcd).
 SQG_Cancel := function(f)
     local num, den, g;
@@ -361,7 +369,7 @@ SQG_Cancel := function(f)
 end;;
 
 #############################################################################
-##  [cell 24, markdown]
+##  [cell 32, markdown]
 ##
 ## **Sparse matrices.** The matrices of this notebook are small ($144\times144$) and have very few nonzero entries (282 for $L_{x_1}$ and 72 for $L_{x_2}$, out of $20736$), but the same sparse format as in the rank-4 notebook is used: it is faster,
 ## and it is what makes the functions reusable for larger algebras. A **sparse matrix** is a record `rec( n := size, cols := [ ... ] )` where `cols[j] = [ rows, vals ]` lists the nonzero entries of column $j$, with the rows in increasing order
@@ -373,7 +381,7 @@ end;;
 ##   `SQG_SpGradedOK(M, d, degs)` (homogeneity of degree $d$), `SQG_SpBlock(M, rows, cols, zero)` (a dense submatrix) and `SQG_SpShow(M)` (prints the nonzero entries).
 #############################################################################
 
-# --- [cell 25, code] ---
+# --- [cell 33, code] ---
 # Linear combination  sum_t coefs[t] * columns[t]  of sparse columns [rows, vals]; acc is a work list (empty on entry and on exit).
 SQG_SpCombine := function(coefs, columns, acc)
     local touched, t, c, col, k, i, rows, vals;
@@ -401,6 +409,7 @@ SQG_SpCombine := function(coefs, columns, acc)
     return [ rows, vals ];
 end;;
 
+# --- [cell 34, code] ---
 # Product a*b: column j of the result is a applied to column j of b.
 SQG_SpMul := function(a, b)
     local acc;
@@ -408,6 +417,7 @@ SQG_SpMul := function(a, b)
     return rec( n := a.n, cols := List(b.cols, col -> SQG_SpCombine(col[2], List(col[1], k -> a.cols[k]), acc)) );
 end;;
 
+# --- [cell 35, code] ---
 # a + c*b  (c a scalar).
 SQG_SpAdd := function(a, b, c)
     local acc;
@@ -415,24 +425,28 @@ SQG_SpAdd := function(a, b, c)
     return rec( n := a.n, cols := List([1..a.n], j -> SQG_SpCombine([ 1, c ], [ a.cols[j], b.cols[j] ], acc)) );
 end;;
 
+# --- [cell 36, code] ---
 # The operations on sparse matrices (the counterpart of SQG_PolyOps).
 SQG_SpOps := rec( mul := SQG_SpMul,
                   add := SQG_SpAdd );;
 
+# --- [cell 37, code] ---
 # M applied to a sparse vector v = [rows, vals].
 SQG_SpApply := function(M, v)
     return SQG_SpCombine(v[2], List(v[1], k -> M.cols[k]), []);
 end;;
 
-# --- [cell 26, code] ---
+# --- [cell 38, code] ---
 SQG_SpIdentity := function(n, one)
     return rec( n := n, cols := List([1..n], j -> [ [ j ], [ one ] ]) );
 end;;
 
+# --- [cell 39, code] ---
 SQG_SpDiagonal := function(vals)
     return rec( n := Length(vals), cols := List([1..Length(vals)], j -> [ [ j ], [ vals[j] ] ]) );
 end;;
 
+# --- [cell 40, code] ---
 # f applied to every nonzero entry (the entries that become zero are dropped).
 SQG_SpMap := function(M, f)
     return rec( n := M.n, cols := List(M.cols, function(col)
@@ -443,9 +457,11 @@ SQG_SpMap := function(M, f)
     end) );
 end;;
 
+# --- [cell 41, code] ---
 SQG_SpNnz    := M -> Sum(M.cols, col -> Length(col[1]));;
 SQG_SpIsZero := M -> ForAll(M.cols, col -> Length(col[1]) = 0);;
 
+# --- [cell 42, code] ---
 # M is homogeneous of degree d: the entry (i,j) is nonzero only if degs[i] = degs[j] + d.
 SQG_SpGradedOK := function(M, d, degs)
     local j, i;
@@ -459,6 +475,7 @@ SQG_SpGradedOK := function(M, d, degs)
     return true;
 end;;
 
+# --- [cell 43, code] ---
 # The dense submatrix with rows rowIdx and columns colIdx (zero is the zero of the coefficient field).
 SQG_SpBlock := function(M, rowIdx, colIdx, zero)
     local B, a, b, t;
@@ -474,6 +491,7 @@ SQG_SpBlock := function(M, rowIdx, colIdx, zero)
     return B;
 end;;
 
+# --- [cell 44, code] ---
 # Print the nonzero entries as  (row,column) = value.
 SQG_SpShow := function(M)
     local j, t;
@@ -484,6 +502,7 @@ SQG_SpShow := function(M)
     od;
 end;;
 
+# --- [cell 45, code] ---
 # Conversions from and to dense matrices (for small examples and tests).
 SQG_SpFromDense := function(D)
     local n;
@@ -495,6 +514,7 @@ SQG_SpFromDense := function(D)
     end) );
 end;;
 
+# --- [cell 46, code] ---
 SQG_SpToDense := function(M, zero)
     local D, j, t;
     D := List([1..M.n], i -> ListWithIdenticalEntries(M.n, zero));
@@ -506,26 +526,33 @@ SQG_SpToDense := function(M, zero)
     return D;
 end;;
 
-# --- [cell 27, code] ---
+# --- [cell 47, code] ---
 # Test of the sparse arithmetic against the dense one (two small matrices with symbolic entries).
 tq   := Indeterminate(Rationals, "t");;
 tD1  := [ [ 1, 0, tq, 0 ], [ 0, 0, 3, 0 ], [ 4, 0, 0, tq^-1 ], [ 0, 6, 0, 0 ] ];;
 tD2  := [ [ 0, 7, 0, 0 ], [ 1, 0, 0, tq ], [ 0, 0, 0, 0 ], [ 3, 0, 0, 4 ] ];;
-tS1  := SQG_SpFromDense(tD1);;  tS2 := SQG_SpFromDense(tD2);;
+tS1  := SQG_SpFromDense(tD1);;  
+tS2 := SQG_SpFromDense(tD2);;
+
+# --- [cell 48, code] ---
 Verify("sparse product = dense product",
        IsZero(SQG_SpToDense(SQG_SpMul(tS1, tS2), 0 * tq) - tD1 * tD2));
 Verify("sparse combination a + c b = dense one",
        IsZero(SQG_SpToDense(SQG_SpAdd(tS1, tS2, -tq), 0 * tq) - (tD1 - tq * tD2)));
+
+# --- [cell 49, code] ---
 tv := SQG_SpApply(tS1, [ [ 1, 3 ], [ 1, tq^-1 ] ]);;
 tw := ListWithIdenticalEntries(4, 0 * tq);;
 for tt in [1..Length(tv[1])] do
     tw[tv[1][tt]] := tv[2][tt];
 od;
+
+# --- [cell 50, code] ---
 Verify("sparse matrix applied to a sparse vector = dense product", IsZero(tw - tD1 * [ 1, 0, tq^-1, 0 ]));
 Verify("entries that cancel are not stored (a - a has no entries)", SQG_SpNnz(SQG_SpAdd(tS1, tS1, -1)) = 0);
 
 #############################################################################
-##  [cell 28, markdown]
+##  [cell 51, markdown]
 ##
 ## **Linear algebra over $F$.** In the GAP version that produced the stored outputs (4.12.1) `RankMat`, `NullspaceMat` and `BaseMat` have no method for matrices whose entries are rational functions ("no method found").
 ## The three functions below do Gaussian elimination with only `+`, `*`, `/` and `IsZero`, hence over any field, and the rest of the notebook uses them in place of the library functions:
@@ -535,7 +562,7 @@ Verify("entries that cancel are not stored (a - a has no entries)", SQG_SpNnz(SQ
 ## `SQG_SpecializeEntry` / `SQG_SpSpecialize` substitute a value for the indeterminate in a rational function / a sparse matrix (an error if the value is a pole).
 #############################################################################
 
-# --- [cell 29, code] ---
+# --- [cell 52, code] ---
 # Substitute values for indeterminates in a rational function (an error if the value is a pole).
 SQG_SpecializeEntry := function(x, indets, vals)
     local num, den, g;
@@ -559,11 +586,12 @@ SQG_SpecializeEntry := function(x, indets, vals)
     return Value(num, indets, vals) / Value(den, indets, vals);
 end;;
 
+# --- [cell 53, code] ---
 SQG_SpSpecialize := function(M, indets, vals)
     return SQG_SpMap(M, x -> SQG_SpecializeEntry(x, indets, vals));
 end;;
 
-# --- [cell 30, code] ---
+# --- [cell 54, code] ---
 # Rank, basis of the row space and left kernel by Gaussian elimination (any field: only +, *, / and IsZero are used).
 SQG_RankMat := function(M)
     local A, r, c, i, p, k, f;
@@ -590,6 +618,7 @@ SQG_RankMat := function(M)
     return r;
 end;;
 
+# --- [cell 55, code] ---
 SQG_BaseMat := function(M)
     local A, r, c, i, p, k, f;
     if Length(M) = 0 or Length(M[1]) = 0 then
@@ -615,6 +644,7 @@ SQG_BaseMat := function(M)
     return A{[1..r]};
 end;;
 
+# --- [cell 56, code] ---
 # The left kernel: eliminate on the augmented matrix [ M | identity ]; the rows whose M-part vanishes give the kernel vectors.
 SQG_NullspaceMat := function(M)
     local m, ncols, one, A, r, c, i, p, k, f;
@@ -644,11 +674,12 @@ SQG_NullspaceMat := function(M)
     return List([r+1..m], i -> A[i]{[ncols+1..ncols+m]});
 end;;
 
+# --- [cell 57, code] ---
 Same := function(a, b)
     return IsZero(a - b);
 end;;
 
-# --- [cell 31, code] ---
+# --- [cell 58, code] ---
 # Tests, with a matrix whose entries are rational functions of an indeterminate sq (a different one from q12, below).
 sq := Indeterminate(CF(12), "sq");;
 Mt := [ [ sq, 1, 0 * sq ], [ 2 * sq, 2, 0 * sq ], [ 1 + sq, E(12), 1 / sq ] ];;
@@ -659,7 +690,7 @@ Verify("the rank over F is the generic rank: [[sq,1],[1,sq]] has rank 2 over F, 
        SQG_RankMat([ [ sq, 1 ], [ 1, sq ] ]) = 2 and SQG_RankMat([ [ 1, 1 ], [ 1, 1 ] ]) = 1);
 
 #############################################################################
-##  [cell 32, markdown]
+##  [cell 59, markdown]
 ##
 ## ## 7. The field, the parameter and the braiding
 ##
@@ -670,20 +701,23 @@ Verify("the rank over F is the generic rank: [[sq,1],[1,sq]] has rank 2 over F, 
 ## * `ConstantValue(x)` turns a constant rational function into the number (an error if `x` is not constant): the weights of [AAMR] are numbers, and the products $q_{ij}q_{ji}$ that enter their formulas are constants.
 #############################################################################
 
-# --- [cell 33, code] ---
+# --- [cell 60, code] ---
 # zeta = a primitive 12th root of unity; the two generators.
 zeta := E(12);;
 n    := 2;;
 
+# --- [cell 61, code] ---
 # The free parameter: an indeterminate over Q(zeta_12).
 q12  := Indeterminate(CF(12), "q12");;
 
+# --- [cell 62, code] ---
 # The diagram of section 1:  vertex labels q_ii, the edge label q_12 q_21, and the chosen entry q_12 (the indeterminate).
 vertexLabels := [ zeta^4, -1 ];;
 edgeLabels   := [ [ 0, zeta^11 ], [ 0, 0 ] ];;
 qm := SQG_BraidingFromDiagram(vertexLabels, edgeLabels, [ [ 0, q12 ], [ 0, 0 ] ]);;
 Display(qm);
 
+# --- [cell 63, code] ---
 # A constant rational function as a number.
 ConstantValue := function(x)
     if not IsRationalFunction(x) then
@@ -695,7 +729,7 @@ ConstantValue := function(x)
     return Value(x, [ q12 ], [ 1 ]);
 end;;
 
-# --- [cell 34, code] ---
+# --- [cell 64, code] ---
 Verify("zeta has order 12 in the multiplicative group", Order(zeta) = 12);
 Verify("q11 = zeta^4 has order 3 and q22 = -1 has order 2", Order(qm[1][1]) = 3 and Order(qm[2][2]) = 2);
 Verify("q12 q21 = zeta^11 (the edge label of the diagram)", Same(qm[1][2] * qm[2][1], zeta^11));
@@ -704,7 +738,7 @@ Verify("the products q_ij q_ji are constants: ConstantValue gives the matrix [[z
        List([1..n], i -> List([1..n], j -> ConstantValue(qm[i][j] * qm[j][i]))) = [ [ zeta^8, zeta^11 ], [ zeta^11, 1 ] ]);
 
 #############################################################################
-##  [cell 35, markdown]
+##  [cell 65, markdown]
 ##
 ## ## 8. Root vectors and defining relations
 ##
@@ -719,12 +753,13 @@ Verify("the products q_ij q_ji are constants: ConstantValue gives the matrix [[z
 ## the PBW basis (13) of the same paper has $a_1\in\{0,1,2\}$, and their Remark 2.5 uses $F_1^3=0$. The exponent is the order $3$ of $q_{11}$. The cell below verifies the first claim, and §9 finds the relation in multidegree $(3,0)$ (and none in $(2,0)$).
 #############################################################################
 
-# --- [cell 36, code] ---
+# --- [cell 66, code] ---
 # Multidegrees of the positive roots (convex order) and the heights of the root vectors (x_beta^h = 0).
 rdeg    := [ [1,0], [2,1], [3,2], [1,1], [0,1] ];;
 heights := [ 3, 3, 2, 4, 2 ];;
 rootNames := [ "x1", "x112", "x11212", "x12", "x2" ];;
 
+# --- [cell 67, code] ---
 # The root vectors x1, x112, x11212, x12, x2 (convex order) from the generators g = [g1, g2].
 SQG_RootVectorsBy := function(ops, qm, g)
     local g12, g112, g11212;
@@ -734,6 +769,7 @@ SQG_RootVectorsBy := function(ops, qm, g)
     return [ g[1], g112, g11212, g12, g[2] ];
 end;;
 
+# --- [cell 68, code] ---
 # The three defining relations (listed by increasing total degree) from the list r = [ x1, x112, x11212, x12, x2 ].
 SQG_RelsBy := function(ops, qm, r)
     return [ ops.mul(r[1], ops.mul(r[1], r[1])),                     # x1^3
@@ -741,14 +777,16 @@ SQG_RelsBy := function(ops, qm, r)
              SQG_AdCBy(ops, qm, r[3], [3,2], r[4], [1,1]) ];         # x11212 x12 - zeta^10 q12 x12 x11212
 end;;
 
+# --- [cell 69, code] ---
 # The versions for polynomials of the free algebra.
 SQG_RootVectors := qm -> SQG_RootVectorsBy(SQG_PolyOps, qm, List([1..2], SQG_Gen));;
 SQG_RelsOf      := qm -> SQG_RelsBy(SQG_PolyOps, qm, SQG_RootVectors(qm));;
 
-# --- [cell 37, code] ---
+# --- [cell 70, code] ---
 roots := SQG_RootVectors(qm);;
 rels  := SQG_RelsOf(qm);;
 
+# --- [cell 71, code] ---
 Verify("the heights are the orders of q_beta,beta = chi(beta,beta): 3, 3, 2, 4, 2",
        List(rdeg, b -> Order(SQG_Chi(qm, b, b))) = heights);
 Verify("chi((3,2),(1,1)) = zeta^10 q12 (the scalar in the third relation, [AAMR, (5)])",
@@ -760,7 +798,7 @@ Verify("the relation printed as E1^2 = 0 in [AAMR, (5)] is not a relation of B(V
        Set(dx1sq[1]) = [ [1] ] and Sum(dx1sq[2]) = 1 + qm[1][1] and 1 + qm[1][1] <> 0);
 
 #############################################################################
-##  [cell 38, markdown]
+##  [cell 72, markdown]
 ##
 ## ## 9. Gröbner basis, dimension, Hilbert series and normal monomials
 ##
@@ -769,7 +807,13 @@ Verify("the relation printed as E1^2 = 0 in [AAMR, (5)] is not a relation of B(V
 ## Whether $Q$ **is** $\mathcal B(V)$ is a separate question, settled in §11.
 #############################################################################
 
-# --- [cell 39, code] ---
+# --- [cell 73, code] ---
+Length(rels);
+
+# --- [cell 74, code] ---
+PrintNPList(rels);
+
+# --- [cell 75, code] ---
 # Build the quotient data inline.
 #   GB  : reduced Groebner basis of the relations.
 #   B   : normal monomials (BaseQA with degree bound 0 means "all normal monomials"; the quotient must be finite-dimensional).
@@ -778,7 +822,7 @@ GB := SGrobner(rels);;
 B  := List(BaseQA(GB, n, 0), p -> p[1][1]);;
 A  := rec( GB := GB, B := B, dim := DimQA(GB, n), one := One(q12) );;
 
-# --- [cell 40, code] ---
+# --- [cell 76, code] ---
 Print("Groebner basis (", Length(A.GB), " elements):\n");
 PrintNPList(A.GB);
 Print("\nDimension of the quotient algebra = ", A.dim, "\n");
@@ -788,14 +832,14 @@ hilb := List([0..Maximum(List(A.B, Length))], d -> Number(A.B, m -> Length(m) = 
 Print("Dimension by degree (0,1,2,...): ", hilb, "\n");
 
 #############################################################################
-##  [cell 41, markdown]
+##  [cell 77, markdown]
 ##
 ## The leading monomials of the Gröbner basis are
 ## $$x_2^2,\quad x_1^3,\quad x_2x_1x_2x_1x_2x_1^2,\quad x_2x_1x_2x_1^2x_2x_1^2,\quad (x_2x_1)^4,\quad x_2x_1^2x_2x_1^2x_2x_1^2,\quad x_2x_1x_2x_1^2x_2x_1x_2x_1^2$$
 ## (seven elements: the three relations are completed to a Gröbner basis by four more elements, which are consequences of them).
 #############################################################################
 
-# --- [cell 42, code] ---
+# --- [cell 78, code] ---
 # Hilbert series of a PBW basis: product over the roots of (1 + t^l + ... + t^((h-1) l)),  l = |beta|, h = height.
 SQG_PBWHilbert := function(lengths, heights)
     local h, k, new, i, j;
@@ -812,7 +856,7 @@ SQG_PBWHilbert := function(lengths, heights)
     return h;
 end;;
 
-# --- [cell 43, code] ---
+# --- [cell 79, code] ---
 Verify("dim = 144", A.dim = 144);
 Verify("Groebner basis: 7 elements with the seven leading monomials listed above",
        Length(A.GB) = 7 and Set(List(A.GB, g -> g[1][1])) = Set([ [2,2], [1,1,1], [2,1,2,1,2,1,1], [2,1,2,1,1,2,1,1],
@@ -824,12 +868,12 @@ Verify("Hilbert series = [1,2,3,4,5,7,9,11,12,12,12,12,12,11,9,7,5,4,3,2,1]",
 Verify("dim = 3 * 3 * 2 * 4 * 2 = 144 (the product of the heights)", A.dim = Product(heights));
 
 #############################################################################
-##  [cell 44, markdown]
+##  [cell 80, markdown]
 ##
 ## The consequences listed in [AAMR, (15)] hold in the quotient: $x_{112}^3=x_{11212}^2=x_{12}^4=0$, and no lower power vanishes.
 #############################################################################
 
-# --- [cell 45, code] ---
+# --- [cell 81, code] ---
 # The reduction of a polynomial p modulo the Groebner basis; the result is zero iff p = 0 in the quotient.
 IsZeroInQuotient := function(A, p)
     return Length(StrongNormalFormNP(p, A.GB)[1]) = 0;
@@ -842,7 +886,7 @@ Verify("x_beta^h = 0 and x_beta^(h-1) <> 0 in the quotient, for the five root ve
                            and not IsZeroInQuotient(A, SQG_PowerPoly(roots[k], heights[k] - 1))));
 
 #############################################################################
-##  [cell 46, markdown]
+##  [cell 82, markdown]
 ##
 ## ### Where do the three relations come from? A search by multidegree
 ##
@@ -851,7 +895,7 @@ Verify("x_beta^h = 0 and x_beta^(h-1) <> 0 in the quotient, for the five root ve
 ## It finds the relations in the multidegrees $(0,2)$, $(3,0)$ and $(4,3)$ and nowhere else in the range; in particular there is nothing in $(2,0)$, which confirms $E_1^3=0$ (§8).
 #############################################################################
 
-# --- [cell 47, code] ---
+# --- [cell 83, code] ---
 # The words of multidegree d that are normal for the leading monomials lms.
 NormalWordsOfDegree := function(lms, d)
     local mset;
@@ -860,6 +904,7 @@ NormalWordsOfDegree := function(lms, d)
                ForAny([1..Length(w) - Length(mon) + 1], k -> w{[k..k + Length(mon) - 1]} = mon)));
 end;;
 
+# --- [cell 84, code] ---
 # Minimal relations of the Nichols algebra of the braiding qm (a matrix over `field`), by multidegree in {0..bound}^n of total degree <= maxdeg.
 FindRelations := function(qm, n, field, maxdeg, bound)
     local one, found, GB, lms, ds, d, W, M, k, e, Wk, pos, p, nf, v, c, kernel, vec;
@@ -904,11 +949,11 @@ FindRelations := function(qm, n, field, maxdeg, bound)
     return found;
 end;;
 
-# --- [cell 48, code] ---
+# --- [cell 85, code] ---
 # The search at the symbolic braiding qm: multidegrees with entries <= 12 and total degree <= 14.
 foundRels := FindRelations(qm, n, CF(12), 14, 12);;
 
-# --- [cell 49, code] ---
+# --- [cell 86, code] ---
 Print("  number of relations found: ", Length(foundRels), "\n");
 GBfound := SGrobner(foundRels);;
 GBrels  := SGrobner(rels);;
@@ -920,13 +965,13 @@ Verify("the relations found by the search lie in the ideal generated by the rela
        ForAll(foundRels, r -> StrongNormalFormNP(r, GBrels)[1] = []));
 
 #############################################################################
-##  [cell 50, markdown]
+##  [cell 87, markdown]
 ##
 ## The search covers the multidegrees with entries at most $12$ and total degree at most $14$; it is evidence that the three relations are minimal, not a proof. The proof that they are **sufficient** is §11.
 #############################################################################
 
 #############################################################################
-##  [cell 51, markdown]
+##  [cell 88, markdown]
 ##
 ## ## 10. The PBW basis, its normal forms and the change of coordinates
 ##
@@ -934,7 +979,7 @@ Verify("the relations found by the search lie in the ideal generated by the rela
 ## `SQG_PBWExponents` lists the exponent vectors sorted as in §4, `SQG_PBWDegree` gives the multidegree $\sum_k e_k\beta_k$ and `SQG_PBWElement` builds the polynomial (the product of the root vectors, **before** applying any relation).
 #############################################################################
 
-# --- [cell 52, code] ---
+# --- [cell 89, code] ---
 # Multidegree  sum_k e_k * beta_k  of the PBW element with exponent vector e.
 SQG_PBWDegree := function(e, rdeg)
     return Sum([1..Length(e)], k -> e[k] * rdeg[k]);
@@ -975,17 +1020,18 @@ SQG_PBWName := function(e, names)
     return s;
 end;;
 
-# --- [cell 53, code] ---
+# --- [cell 90, code] ---
 pbwExps  := SQG_PBWExponents(heights, rdeg);;
 degs     := List(pbwExps, e -> SQG_PBWDegree(e, rdeg));;          # Z^2-degrees of the basis vectors
 pbw      := List(pbwExps, e -> SQG_PBWElement(e, roots));;
 pbwNames := List(pbwExps, e -> SQG_PBWName(e, rootNames));;
 
+# --- [cell 91, code] ---
 Print("  first 12 basis elements: ", pbwNames{[1..12]}, "\n");
 Print("  last 3 basis elements:   ", pbwNames{[142..144]}, "\n");
 Print("  words of the PBW polynomials: ", Sum(pbw, p -> Length(p[1])), " in total, at most ", Maximum(List(pbw, p -> Length(p[1]))), " in one element\n");
 
-# --- [cell 54, code] ---
+# --- [cell 92, code] ---
 Verify("144 PBW elements; the first is 1 and the last is x2 x12^3 x11212 x112^2 x1^2",
        Length(pbw) = 144 and pbwExps[1] = [0,0,0,0,0] and pbwExps[144] = [2,2,1,3,1]);
 Verify("each PBW element is homogeneous of the multidegree sum e_k beta_k",
@@ -993,7 +1039,7 @@ Verify("each PBW element is homogeneous of the multidegree sum e_k beta_k",
 Verify("the top element has multidegree (12,8) and total degree 20", degs[144] = [12,8] and Sum(degs[144]) = 20);
 
 #############################################################################
-##  [cell 55, markdown]
+##  [cell 93, markdown]
 ##
 ## ### Normal forms and blocks
 ##
@@ -1008,7 +1054,7 @@ Verify("the top element has multidegree (12,8) and total degree 20", degs[144] =
 ## Then $P^{-1}=\bigoplus_d P_d^{-1}$. The record `PB` carries everything the matrix functions need.
 #############################################################################
 
-# --- [cell 56, code] ---
+# --- [cell 94, code] ---
 # Coordinates of a polynomial p (mod the ideal) in the basis A.B of normal monomials (GBNP: StrongNormalFormNP).
 NormalCoords := function(A, p)
     local nf, v, i;
@@ -1020,6 +1066,7 @@ NormalCoords := function(A, p)
     return v;
 end;;
 
+# --- [cell 95, code] ---
 # Normal forms of all the PBW elements, each from the previous one (the element without its root of largest index).
 PBWNormalForms := function(A, roots, exps)
     local dict, nfs, pos, e, hi, e2, prev, nf;
@@ -1041,7 +1088,7 @@ PBWNormalForms := function(A, roots, exps)
     return nfs;
 end;;
 
-# --- [cell 57, code] ---
+# --- [cell 96, code] ---
 # The blocks of the change of basis: PB.ds = the distinct multidegrees, PB.J[b] / PB.W[b] = positions of the PBW elements / of the normal monomials
 # of the multidegree PB.ds[b], PB.P[b] = the block P_d (row a = coordinates of the PBW element J[b][a] in the normal monomials W[b]).
 SQG_BlockBasis := function(A, nfs, degs)
@@ -1077,6 +1124,7 @@ SQG_BlockBasis := function(A, nfs, degs)
     return rec( nfs := nfs, degs := degs, ds := ds, J := J, W := W, P := P, wdict := dict, blockOf := blockOf, localOf := localOf );
 end;;
 
+# --- [cell 97, code] ---
 # The inverse blocks (entries in lowest terms), also as sparse rows [columns, values]; they are added to the record.
 SQG_BlockInverses := function(PB)
     PB.Pinv   := List(PB.P, M -> List(M^-1, row -> List(row, SQG_Cancel)));
@@ -1088,31 +1136,31 @@ SQG_BlockInverses := function(PB)
     return PB;
 end;;
 
-# --- [cell 58, code] ---
+# --- [cell 98, code] ---
 nfs := PBWNormalForms(A, roots, pbwExps);;
 PB  := SQG_BlockBasis(A, nfs, degs);;
 Print("  multidegrees: ", Length(PB.ds), "; sizes of the blocks (size, how many): ", Collected(List(PB.J, Length)), "\n");
 Print("  largest blocks: multidegrees ", Filtered(PB.ds, d -> Length(PB.J[Position(PB.ds, d)]) = 8), ", 8 elements each\n");
 
-# --- [cell 59, code] ---
+# --- [cell 99, code] ---
 Verify("PBW elements and normal monomials have the same number of elements in each of the 47 multidegrees",
        Length(PB.ds) = 47 and ForAll([1..Length(PB.ds)], b -> Length(PB.J[b]) = Length(PB.W[b])));
 Verify("the incremental normal forms agree with the direct reduction of the PBW polynomials (all 144 elements)",
        ForAll([1..144], j -> IsZero(NormalCoords(A, pbw[j]) - NormalCoords(A, nfs[j]))));
 
 #############################################################################
-##  [cell 60, markdown]
+##  [cell 100, markdown]
 ##
 ## **The PBW elements are a basis (over $F$: for generic $q_{12}$).** They are a basis of the quotient iff every block $P_d$ is invertible, and that is checked directly (rank of each block). §14 repeats it at numerical values of $q_{12}$.
 #############################################################################
 
-# --- [cell 61, code] ---
+# --- [cell 101, code] ---
 Verify("every block P_d of the change of basis is invertible: the 144 PBW elements are a basis of the quotient",
        ForAll(PB.P, M -> SQG_RankMat(M) = Length(M)));
 PB := SQG_BlockInverses(PB);;
 
 #############################################################################
-##  [cell 62, markdown]
+##  [cell 102, markdown]
 ##
 ## ## 11. The algebra defined by the relations *is* $\mathcal B(V)$ (check with skew derivations)
 ##
@@ -1131,7 +1179,7 @@ PB := SQG_BlockInverses(PB);;
 ## `DerMat(A, PB, i, qm)` is the matrix of $\partial_i$; `LeftMat` (§12) and `YMat` (§13) are the same function with another `act`. They use GBNP (`StrongNormalFormNP`), hence no prefix.
 #############################################################################
 
-# --- [cell 63, code] ---
+# --- [cell 103, code] ---
 # Sparse matrix, in the PBW basis, of a homogeneous linear map act on the quotient algebra (column j = coordinates of act(basis[j])).
 ActionMat := function(A, PB, act)
     local cols, j, nf, b, t, coords, row, c, rows, vals;
@@ -1170,7 +1218,7 @@ DerMat := function(A, PB, i, qm)
     return ActionMat(A, PB, p -> SQG_SkewDer(i, p, qm));
 end;;
 
-# --- [cell 64, code] ---
+# --- [cell 104, code] ---
 # (a)  d_i(r) = 0 in the quotient, for every relation r and every i.
 for k in [1..Length(rels)] do
     Verify(Concatenation("relation ", String(k), ", multidegree ", String(SQG_RelationDegree(rels[k], n)),
@@ -1179,13 +1227,13 @@ for k in [1..Length(rels)] do
 od;
 
 #############################################################################
-##  [cell 65, markdown]
+##  [cell 105, markdown]
 ##
 ## For (b) the stacked matrix of the derivations is never formed as a whole: `SQG_StackedRanks(D, PB, zero)` returns, for each multidegree $d$, the rank of the dense block obtained by stacking the blocks of $\partial_1,\partial_2$ on the vectors of degree $d$.
 ## The blocks are small ($\le 8$ columns).
 #############################################################################
 
-# --- [cell 66, code] ---
+# --- [cell 106, code] ---
 # Rank, for each multidegree block b, of the stacked blocks of the matrices D[1], ..., D[n] (zero = the zero of the coefficient field).
 SQG_StackedRanks := function(D, PB, zero)
     local ranks, b, d, S, i, e, b2;
@@ -1209,7 +1257,7 @@ SQG_StackedRanks := function(D, PB, zero)
     return ranks;
 end;;
 
-# --- [cell 67, code] ---
+# --- [cell 107, code] ---
 # (b)  the stacked derivations are injective in every multidegree d <> 0.
 D := List([1..n], i -> DerMat(A, PB, i, qm));;
 Print("  nonzero entries of d_1, d_2 (each matrix is 144 x 144): ", List(D, SQG_SpNnz), "\n");
@@ -1223,20 +1271,20 @@ Verify("rank = dim - 1 = 143: the common kernel of the derivations is the consta
 Print("  => the Nichols ideal is generated by the three relations: B(V) = T(V)/I has dimension 144.\n");
 
 #############################################################################
-##  [cell 68, markdown]
+##  [cell 108, markdown]
 ##
 ## ## 12. Matrices of left multiplication by $x_1,x_2$ in the PBW basis
 ##
 ## `LeftMat(A, PB, x)` returns the sparse matrix of $y\mapsto x\,y$ in the PBW basis, with the column convention of §4: it is `ActionMat` with the map $p\mapsto x\,p$ (the product of polynomials followed by the reduction modulo the Gröbner basis).
 #############################################################################
 
-# --- [cell 69, code] ---
+# --- [cell 109, code] ---
 # Sparse matrix of  y -> x*y  in the PBW basis (column j = coordinates of x * basis[j]).
 LeftMat := function(A, PB, x)
     return ActionMat(A, PB, p -> SQG_MulPoly(x, p));
 end;;
 
-# --- [cell 70, code] ---
+# --- [cell 110, code] ---
 L := List([1..n], i -> LeftMat(A, PB, SQG_Gen(i)));;
 
 Print("  nonzero entries of L_x1, L_x2 (each matrix is 144 x 144): ", List(L, SQG_SpNnz), "\n");
@@ -1245,7 +1293,7 @@ for i in [1..n] do
 od;
 
 #############################################################################
-##  [cell 71, markdown]
+##  [cell 111, markdown]
 ##
 ## ### Checks
 ##
@@ -1257,14 +1305,14 @@ od;
 ##   It is an algebra homomorphism because the multiplication is associative.
 #############################################################################
 
-# --- [cell 72, code] ---
+# --- [cell 112, code] ---
 # Matrices of the five root vectors (convex order), from the two generators.
 Lroot := SQG_RootVectorsBy(SQG_SpOps, qm, L);;
 Print("  nonzero entries of the five root matrices: ", List(Lroot, SQG_SpNnz), "\n");
 Verify("L_{x12}, L_{x112} and L_{x11212} (braided commutators of the L_i) = LeftMat of the root-vector polynomials",
        ForAll([2, 3, 4], k -> SQG_SpIsZero(SQG_SpAdd(Lroot[k], LeftMat(A, PB, roots[k]), -1))));
 
-# --- [cell 73, code] ---
+# --- [cell 113, code] ---
 # The three defining relations, evaluated on the matrices.
 relMats := SQG_RelsBy(SQG_SpOps, qm, Lroot);;
 for k in [1..Length(relMats)] do
@@ -1272,13 +1320,13 @@ for k in [1..Length(relMats)] do
            SQG_SpIsZero(relMats[k]));
 od;
 
-# --- [cell 74, code] ---
+# --- [cell 114, code] ---
 # Grading.
 for k in [1..5] do
     Verify(Concatenation("L_", rootNames[k], " has degree ", String(rdeg[k])), SQG_SpGradedOK(Lroot[k], rdeg[k], degs));
 od;
 
-# --- [cell 75, code] ---
+# --- [cell 115, code] ---
 # The product r_m^e_m ... r_1^e_1 (decreasing order) of the list r of root matrices or polynomials; e = the exponent vector.
 SQG_PowerProduct := function(ops, r, e)
     local result, k, j;
@@ -1295,13 +1343,14 @@ SQG_PowerProduct := function(ops, r, e)
     return result;
 end;;
 
+# --- [cell 116, code] ---
 # The top element: every root vector to the power (height - 1).
 topExp := heights - 1;;
 Ltop   := SQG_PowerProduct(SQG_SpOps, Lroot, topExp);;
 Verify("L_{x2 x12^3 x11212 x112^2 x1^2} = E_{144,1}",
        SQG_SpNnz(Ltop) = 1 and Ltop.cols[1][1] = [ 144 ] and IsOne(Ltop.cols[1][2][1]));
 
-# --- [cell 76, code] ---
+# --- [cell 117, code] ---
 # Regular representation: the PBW element with exponents e is obtained from e_1 = 1 by applying the root matrices,
 # the rightmost factor (x1) first.
 SQG_SpApplyPBW := function(e, Lroot, one)
@@ -1315,6 +1364,7 @@ SQG_SpApplyPBW := function(e, Lroot, one)
     return v;
 end;;
 
+# --- [cell 118, code] ---
 Verify("L_{e_i} e_1 = e_i for the 144 PBW elements (the regular representation is faithful)",
        ForAll([1..144], function(i)
            local v;
@@ -1323,7 +1373,7 @@ Verify("L_{e_i} e_1 = e_i for the 144 PBW elements (the regular representation i
        end));
 
 #############################################################################
-##  [cell 77, markdown]
+##  [cell 119, markdown]
 ##
 ## ## 13. The Verma module and the dictionary with [AAMR]
 ##
@@ -1346,7 +1396,7 @@ Verify("L_{e_i} e_1 = e_i for the 144 PBW elements (the regular representation i
 ## This is how the weights of [AAMR] ($\lambda_1,\lambda_2$) are fed to the code below. It is a hand computation, not a theorem of this notebook; §15–§17 test it (a wrong dictionary would not reproduce Ш and Table 1).
 #############################################################################
 
-# --- [cell 78, code] ---
+# --- [cell 120, code] ---
 # Action of y_i on a polynomial p (applied to the top vector v): formula in the text above.
 SQG_YAction := function(i, p, qm, kappa)
     local mons, cfs, m, w, k, pre, suf;
@@ -1368,18 +1418,20 @@ SQG_YAction := function(i, p, qm, kappa)
     return [ mons, cfs ];
 end;;
 
+# --- [cell 121, code] ---
 # Sparse matrix of y_i on V(beta) in the PBW basis of B(V).
 YMat := function(A, PB, i, qm, kappa)
     return ActionMat(A, PB, p -> SQG_YAction(i, p, qm, kappa));
 end;;
 
+# --- [cell 122, code] ---
 # K_i: diagonal matrices, kappa_i * prod_j (q_ij q_ji)^(d_j) on the basis vector of degree d.
 SQG_KMatrices := function(qm, kappa, degs)
     return List([1..Length(qm)], i -> SQG_SpDiagonal(List(degs, d ->
                kappa[i] * Product([1..Length(qm)], j -> (qm[i][j] * qm[j][i])^d[j]))));
 end;;
 
-# --- [cell 79, code] ---
+# --- [cell 124, code] ---
 # Y_i = Y_i^(0) + kappa_i Y_i^(1): the specializations kappa_i = 0 and kappa_i = 1 (the other entry of the weight is not used by Y_i).
 Y0  := List([1..n], i -> YMat(A, PB, i, qm, [ 0, 0 ]));;
 Y1  := List([1..n], i -> SQG_SpAdd(YMat(A, PB, i, qm, [ 1, 1 ]), Y0[i], -1));;
@@ -1388,7 +1440,7 @@ Ysp := kv -> List([1..n], i -> SQG_SpAdd(Y0[i], Y1[i], kv[i]));;
 Print("  nonzero entries of Y_1^(0), Y_2^(0), Y_1^(1), Y_2^(1): ", List(Y0, SQG_SpNnz), " ", List(Y1, SQG_SpNnz), "\n");
 
 #############################################################################
-##  [cell 80, markdown]
+##  [cell 125, markdown]
 ##
 ## ### Checks: the module structure
 ##
@@ -1401,7 +1453,7 @@ Print("  nonzero entries of Y_1^(0), Y_2^(0), Y_1^(1), Y_2^(1): ", List(Y0, SQG_
 ## * $Y_i$ lowers the $\mathbb Z^2$-degree by $\varepsilon_i$, and $Y_1^3=Y_2^2=0$ (as $F_1^3=F_2^2=0$ in $\mathcal U$).
 #############################################################################
 
-# --- [cell 81, code] ---
+# --- [cell 126, code] ---
 # Kronecker delta, and the identity matrix (with the coefficients in $F$).
 Kd  := function(i, j)
            if i = j then
@@ -1409,8 +1461,11 @@ Kd  := function(i, j)
            fi;
            return 0;
        end;;
+
+# --- [cell 127, code] ---
 IdN := SQG_SpIdentity(144, One(q12));;
 
+# --- [cell 128, code] ---
 # All the module checks at the weight kv.
 CheckModule := function(kv)
     local Yk, Km, i, j, ok;
@@ -1432,13 +1487,14 @@ CheckModule := function(kv)
     return ok;
 end;;
 
+# --- [cell 129, code] ---
 testWeights := [ [ 2, 3 ], [ -1/3, zeta^5 ], [ 1, 1 ], [ zeta^8, -1 ], [ zeta^4, zeta^3 ] ];;
 for kv in testWeights do
     Verify(Concatenation("module checks at the weight kappa = ", String(kv)), CheckModule(kv));
 od;
 
 #############################################################################
-##  [cell 82, markdown]
+##  [cell 130, markdown]
 ##
 ## ## 14. Specializing $q_{12}$: a numerical computation, independent of the symbolic one
 ##
@@ -1450,7 +1506,7 @@ od;
 ##    these objects are therefore defined for **every nonzero** $q_{12}$. (A rank that is generic over $F$ can still drop at special values; that is what the numerical runs probe.)
 #############################################################################
 
-# --- [cell 83, code] ---
+# --- [cell 131, code] ---
 # The chain of sections 8-13 with numbers only, for the value q12v of the free parameter.
 UfoRun := function(q12v)
     local qq, rl, G, Aq, rt, nfq, PBq, inv, Dq, Lq, Lrq, Y0q, Y1q;
@@ -1479,7 +1535,7 @@ end;;
 q12values := [ 1, 2, -1, -3/5, 7/2, zeta^5, zeta^4, zeta^3 ];;
 runs      := List(q12values, UfoRun);;
 
-# --- [cell 84, code] ---
+# --- [cell 132, code] ---
 for r in runs do
     Verify(Concatenation("q12 = ", String(r.q12), ": dim 144, the Hilbert series of section 9, the PBW blocks are invertible"),
            r.A.dim = 144 and r.hilbert = hilb and r.invertible);
@@ -1488,17 +1544,19 @@ for r in runs do
     Verify(Concatenation("q12 = ", String(r.q12), ": the three relations hold for the matrices of left multiplication"), r.relationsHold);
 od;
 
-# --- [cell 85, code] ---
+# --- [cell 133, code] ---
 # The symbolic matrices of sections 12-13, with q12 replaced by the value v, against the numerical ones.
 SpecSame := function(Ssym, Snum, v)
     return SQG_SpIsZero(SQG_SpAdd(SQG_SpSpecialize(Ssym, [ q12 ], [ v ]), Snum, -1));
 end;;
+
+# --- [cell 134, code] ---
 for r in runs do
     Verify(Concatenation("q12 = ", String(r.q12), ": the symbolic L_x1, L_x2, Y_i^(0), Y_i^(1) specialized at q12 are the numerical matrices"),
            ForAll([1..n], i -> SpecSame(L[i], r.L[i], r.q12) and SpecSame(Y0[i], r.Y0[i], r.q12) and SpecSame(Y1[i], r.Y1[i], r.q12)));
 od;
 
-# --- [cell 86, code] ---
+# --- [cell 135, code] ---
 # Denominators: a rational function whose denominator is a single term c * q12^k (a Laurent polynomial in q12).
 HasMonomialDenominator := function(x)
     if not IsRationalFunction(x) then
@@ -1506,15 +1564,18 @@ HasMonomialDenominator := function(x)
     fi;
     return Length(ExtRepPolynomialRatFun(DenominatorOfRationalFunction(x))) = 2;
 end;;
+
+# --- [cell 136, code] ---
 SpEntries := M -> Concatenation(List(M.cols, c -> c[2]));;
 
+# --- [cell 137, code] ---
 Verify("every entry of L_x1, L_x2, Y_i^(0), Y_i^(1) has a denominator that is a power of q12 (up to a constant)",
        ForAll(Concatenation(L, Y0, Y1), M -> ForAll(SpEntries(M), HasMonomialDenominator)));
 Verify("every entry of the blocks P_d of the PBW change of basis, and of their inverses, has a denominator that is a power of q12",
        ForAll(Concatenation(PB.P, PB.Pinv), M -> ForAll(Concatenation(M), HasMonomialDenominator)));
 
 #############################################################################
-##  [cell 87, markdown]
+##  [cell 138, markdown]
 ##
 ## ## 15. The top vector: $y_{\mathrm{top}}x_{\mathrm{top}}$, the scalar $c(\beta)$ and the Shapovalov determinant of [AAMR]
 ##
@@ -1532,7 +1593,7 @@ Verify("every entry of the blocks P_d of the PBW change of basis, and of their i
 ## Two polynomials of bidegree at most $(12,8)$ that agree on a $13\times9$ grid of points are equal, so the identity $c=C\cdot P$ is **proved** by the exact computation on such a grid. Here the coefficients of the polynomials in $\kappa$ are elements of the field $F$, and the argument works over any field: $C\in F$ is a function of $q_{12}$ only.
 #############################################################################
 
-# --- [cell 88, code] ---
+# --- [cell 139, code] ---
 # The scalar c: Y_top = product of the y-root vectors, each to the power (height - 1); only the entry (1,144) can be nonzero.
 TopScalar := function(qq, Yn)
     local Yr, Yt;
@@ -1547,6 +1608,7 @@ TopScalar := function(qq, Yn)
     return Yt.cols[144][2][1];
 end;;
 
+# --- [cell 140, code] ---
 # The Shapovalov determinant of [AAMR, (10)], factor by factor as printed, and the polynomial P = kappa1^12 kappa2^8 * Sh.
 UfoShapovalov := function(l)
     local l1, l2;
@@ -1555,6 +1617,8 @@ UfoShapovalov := function(l)
            * (1 / (l1^3 * l2^2) + 1)
            * (zeta^10 / (l1 * l2) - zeta^9) * (zeta^10 / (l1 * l2) + 1) * (zeta^10 / (l1 * l2) - zeta^3) * (1 / l2 - 1);
 end;;
+
+# --- [cell 141, code] ---
 UfoPoly := function(k)
     local k1, k2;
     k1 := k[1];  k2 := k[2];
@@ -1563,10 +1627,11 @@ UfoPoly := function(k)
            * (zeta^10 - zeta^9 * k1 * k2) * (zeta^10 + k1 * k2) * (zeta^10 - zeta^3 * k1 * k2) * (1 - k2);
 end;;
 
+# --- [cell 142, code] ---
 Verify("P = kappa1^12 kappa2^8 * Sh at six weights (the polynomial is the printed product with the denominators cleared)",
        ForAll([ [2,3], [5,-1/7], [3,3], [zeta,zeta^2+1], [-2,1/3], [7,11] ], k -> UfoPoly(k) = k[1]^12 * k[2]^8 * UfoShapovalov(k)));
 
-# --- [cell 89, code] ---
+# --- [cell 143, code] ---
 # A first look at the weight (2,3): Y_top X_top = c E_{1,1}.
 Ytop := SQG_PowerProduct(SQG_SpOps, SQG_RootVectorsBy(SQG_SpOps, qm, Ysp([2,3])), topExp);;
 Verify("the only nonzero entry of Y_top is (1,144)", SQG_SpNnz(Ytop) = 1 and Ytop.cols[144][1] = [ 1 ]);
@@ -1575,7 +1640,7 @@ YX := SQG_SpMul(Ytop, Ltop);;
 Verify("Y_top X_top = c * E_{1,1}", SQG_SpNnz(YX) = 1 and YX.cols[1][1] = [ 1 ] and IsZero(YX.cols[1][2][1] - cc));
 Print("  c(2,3) = ", cc, "\n  P(2,3) = ", UfoPoly([2,3]), "\n  c(2,3) / P(2,3) = ", cc / UfoPoly([2,3]), "\n");
 
-# --- [cell 90, code] ---
+# --- [cell 144, code] ---
 # The identity c = C * P on a 13 x 9 grid of weights; returns C (an element of F, or a number) or fail if the identity does not hold on the grid.
 TopScalarGrid := function(qq, Y0q, Y1q)
     local Cq, kv, ok, k1, k2, Yk;
@@ -1595,13 +1660,14 @@ TopScalarGrid := function(qq, Y0q, Y1q)
     return fail;
 end;;
 
+# --- [cell 145, code] ---
 Cmain := TopScalarGrid(qm, Y0, Y1);;
 Verify("c(kappa) = C * P(kappa) at all 13 x 9 = 117 grid points kappa in {2..14} x {2..10}: an identity of polynomials of bidegree (12,8)", Cmain <> fail);
 Verify("the constant C is nonzero", Cmain <> fail and not IsZero(Cmain));
 Print("  C = ", Cmain, "\n");
 
 #############################################################################
-##  [cell 91, markdown]
+##  [cell 146, markdown]
 ##
 ## **Conclusion of this section.** Over $F$ (with $q_{12}$ an indeterminate), as polynomials in $\kappa_1,\kappa_2$,
 ## $$c(\beta)=C_0\,q_{12}^{-26}\,\kappa_1^{12}\kappa_2^{8}\;\text{Ш}(\kappa),$$
@@ -1610,21 +1676,21 @@ Print("  C = ", Cmain, "\n");
 ## The dependence on $q_{12}$ is the **monomial** $q_{12}^{-26}$: it is exact here, whereas the companion notebook can only observe it at eight values.
 #############################################################################
 
-# --- [cell 92, code] ---
+# --- [cell 147, code] ---
 Verify("C is a monomial in q12: C * q12^26 is a constant", IsConstantRationalFunction(Cmain * q12^26));
 C0 := ConstantValue(Cmain * q12^26);;
 Print("  C0 = ", C0, "     C = C0 * q12^-26\n");
 Verify("C0 = -120 zeta^4 - 60 zeta^8 - 104 zeta^11, the value C(1) found by the numerical notebook", C0 = -120 * zeta^4 - 60 * zeta^8 - 104 * zeta^11);
 Verify("C0 is nonzero", not IsZero(C0));
 
-# --- [cell 93, code] ---
+# --- [cell 148, code] ---
 Cvalues := List(runs, r -> TopScalarGrid(r.qm, r.Y0, r.Y1));;
 Verify("the numerical computations of section 14 satisfy c = C * P on the grid, at each of the eight values of q12", ForAll(Cvalues, c -> c <> fail));
 Verify("their constants are the symbolic C specialized: C(v) = C0 * v^-26 for the eight values v of q12",
        ForAll([1..Length(runs)], i -> Cvalues[i] = C0 * runs[i].q12^-26));
 
 #############################################################################
-##  [cell 94, markdown]
+##  [cell 149, markdown]
 ##
 ## ## 16. The simple quotient $\mathsf L(\lambda)$ and Table 1 of [AAMR]
 ##
@@ -1636,7 +1702,7 @@ Verify("their constants are the symbolic C specialized: C(v) = C0 * v^-26 for th
 ## The correctness argument for this recursion (that it computes the quotient by the maximal graded submodule) is the one of the rank-one case; its written proof is pending in the report of the project.
 #############################################################################
 
-# --- [cell 95, code] ---
+# --- [cell 150, code] ---
 # Dimensions of the simple quotient by multidegree: Yn = sparse matrices Y_i at a numerical weight, PB = the block record of section 10.
 SQG_SimpleQuotient := function(Yn, PB)
     local nn, ds, J, T, dimL, dimV, k, d, R, i, e, pe, Rb;
@@ -1671,6 +1737,7 @@ SQG_SimpleQuotient := function(Yn, PB)
     return rec( degrees := ds, dims := dimL, vdims := dimV );
 end;;
 
+# --- [cell 151, code] ---
 # Hilbert series of the simple quotient, by total degree.
 SQG_HilbertByHeight := function(S)
     local h, k;
@@ -1681,6 +1748,7 @@ SQG_HilbertByHeight := function(S)
     return h;
 end;;
 
+# --- [cell 152, code] ---
 # The first multidegree (in the order of S.degrees) where L(beta) is smaller than the Verma module (fail if none).
 SQG_FirstDrop := function(S)
     local k;
@@ -1692,7 +1760,7 @@ SQG_FirstDrop := function(S)
 end;;
 
 #############################################################################
-##  [cell 96, markdown]
+##  [cell 153, markdown]
 ##
 ## ### The 47 families
 ##
@@ -1707,7 +1775,7 @@ end;;
 ## For $\mathfrak I_1,\dots,\mathfrak I_{10}$ (infinite families) a representative is chosen that is not a root of unity when possible, and `UfoFamily` verifies that it satisfies exactly the intended conditions.
 #############################################################################
 
-# --- [cell 97, code] ---
+# --- [cell 154, code] ---
 # Table 1 of [AAMR]: dim L(lambda), maximal degree, family of L(lambda)^phi, for the families I1, ..., I47 (typed from the paper).
 T1dim := [ 144,48,96,48,96,72,36,72,108,72,11,11,23,25,37,37,47,11,35,71,61,49,47,85,37,25,35,25,47,37,61,61,71,71,85,35,37,11,61,35,37,71,25,23,49,47,1 ];;
 T1deg := [ [12,8],[10,8],[11,8],[8,6],[10,7],[9,6],[9,5],[10,6],[11,7],[12,7],[5,4],[5,4],[7,5],[7,5],[9,6],[8,6],[10,7],[5,3],[8,5],[11,7],
@@ -1719,15 +1787,18 @@ T1phi := [ 1,2,3,4,5,6,7,8,9,10,12,11,44,28,41,30,46,38,40,42,32,45,29,35,37,43,
 T1pts := [ [0,1],[0,4],[0,7],[0,3],[0,9],[0,6],[0,10], [8,5],[8,8],[8,11],[8,3],[8,9],[8,2],[8,6], [11,8],[5,8],[4,9],[9,4],[6,6],[2,2],[6,10],
            [10,6],[2,6],[4,3],[3,4], [1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0], [0,0] ];;
 
+# --- [cell 155, code] ---
 # The nine conditions: lambda1 = 1, lambda1 = zeta^8, lambda1^2 lambda2 = -1, = zeta^10, lambda1^3 lambda2^2 = -1,
 # lambda1 lambda2 = zeta, zeta^4, zeta^7, lambda2 = 1  (the zeros of the nine factors of Sh).
 UfoConditions := function(l)
     local l1, l2;
-    l1 := l[1];  l2 := l[2];
+    l1 := l[1];  
+    l2 := l[2];
     return [ l1 = 1, l1 = zeta^8, l1^2 * l2 = -1, l1^2 * l2 = zeta^10, l1^3 * l2^2 = -1,
              l1 * l2 = zeta, l1 * l2 = zeta^4, l1 * l2 = zeta^7, l2 = 1 ];
 end;;
 
+# --- [cell 156, code] ---
 # The family of lambda by the conditions (12): none -> I1, exactly one -> I2..I10 (in the order of the conditions), several -> I11..I47 (looked up).
 UfoFamily := function(l)
     local b, k, pos;
@@ -1746,9 +1817,12 @@ UfoFamily := function(l)
     return 10 + pos;
 end;;
 
+# --- [cell 157, code] ---
 # Representatives: I1 .. I10 (not roots of unity when possible), then the 37 points.
 reps := Concatenation( [ [2,3], [1,2], [zeta^8,2], [2,-1/4], [2,zeta^10/4], [-4,1/8], [2,zeta/2], [2,zeta^4/2], [2,zeta^7/2], [2,1] ],
                        List(T1pts, p -> [ zeta^p[1], zeta^p[2] ]) );;
+
+# --- [cell 158, code] ---
 Verify("each of the 47 representatives satisfies exactly the conditions of its family (UfoFamily(reps[i]) = i)",
        Length(reps) = 47 and ForAll([1..47], i -> UfoFamily(reps[i]) = i));
 Verify("the representatives of I1..I10 satisfy 0, 1, ..., 1 conditions and those of I11..I47 at least two",
@@ -1761,7 +1835,7 @@ Verify("in mu_72^2 (5184 weights) the weights that satisfy at least two conditio
        Set(Filtered(List(Cartesian([0..71], [0..71]), ab -> [ w72^ab[1], w72^ab[2] ]), l -> Number(UfoConditions(l), x -> x) >= 2))
        = Set(reps{[11..47]}));
 
-# --- [cell 98, code] ---
+# --- [cell 159, code] ---
 # dim L, the maximal multidegrees of L (those d with L_d <> 0 such that no other d' >= d has L_d' <> 0) and the dimension at the maximal degree.
 UfoSimple := function(Y0q, Y1q, PBq, l)
     local Yk, S, supp, mx, topdim;
@@ -1773,14 +1847,17 @@ UfoSimple := function(Y0q, Y1q, PBq, l)
     return rec( dim := Sum(S.dims), max := mx, topdim := topdim, S := S );
 end;;
 
+# --- [cell 160, code] ---
 # The numbers q_ij q_ji (they do not depend on q12).
 qq := List([1..n], i -> List([1..n], j -> ConstantValue(qm[i][j] * qm[j][i])));;
 
+# --- [cell 161, code] ---
 # The weight of the vector of degree d in V(lambda): K_i acts by lambda_i prod_j (q_ij q_ji)^d_j.
 UfoWeightAt := function(l, d)
     return List([1..n], k -> l[k] * Product([1..n], j -> qq[k][j]^d[j]));
 end;;
 
+# --- [cell 162, code] ---
 # One row of the comparison with Table 1: dim, maximal degree, and the family of mu^-1 where mu is the weight of the top vector
 # (by [AAMR, Lemma 1.3], L(lambda)^phi = L(mu^-1)).
 UfoRow := function(l)
@@ -1788,17 +1865,29 @@ UfoRow := function(l)
     r  := UfoSimple(Y0, Y1, PB, l);
     d  := r.max[1];
     mu := UfoWeightAt(l, d);
-    return rec( dim := r.dim, max := r.max, topdim := r.topdim, phi := UfoFamily(List(mu, x -> x^-1)) );
+    return rec( 
+             dim := r.dim, 
+             max := r.max, 
+             topdim := r.topdim, 
+             phi := UfoFamily(List(mu, x -> x^-1)) );
 end;;
+
+# --- [cell 163, code] ---
 rows := List(reps, UfoRow);;
 
-# --- [cell 99, code] ---
+# --- [cell 164, code] ---
 for i in [1..47] do
-    Print("  I", i, ":  dim L = ", rows[i].dim, "  max degree ", rows[i].max[1], "  phi: I", rows[i].phi,
-          "      Table 1: ", T1dim[i], ", ", T1deg[i], ", I", T1phi[i], "\n");
+    Print("  I", i, 
+          ":  dim L = ", rows[i].dim, 
+          "  max degree ", rows[i].max[1], 
+          "  phi: I", rows[i].phi,
+          "      Table 1: ", T1dim[i], 
+          ", ", T1deg[i], 
+          ", I", T1phi[i], 
+          "\n");
 od;
 
-# --- [cell 100, code] ---
+# --- [cell 165, code] ---
 Verify("the maximal degree of L(lambda) is unique and L(lambda) is one-dimensional there ([AAMR, Lemma 1.3]), for the 47 families",
        ForAll(rows, r -> Length(r.max) = 1 and r.topdim = [ 1 ]));
 Verify("dim L(lambda) = Table 1 for the 47 families", List(rows, r -> r.dim) = T1dim);
@@ -1807,7 +1896,7 @@ Verify("the family of L(lambda)^phi (the weight of the top vector, inverted) = c
        List(rows, r -> r.phi) = T1phi);
 
 #############################################################################
-##  [cell 101, markdown]
+##  [cell 166, markdown]
 ##
 ## ### A consistency check for the families of class $\mathcal C_1$
 ##
@@ -1816,7 +1905,7 @@ Verify("the family of L(lambda)^phi (the weight of the top vector, inverted) = c
 ## the weight $\chi_1^a\chi_2^b\lambda$ lies in $\mathfrak I_k$ and $\dim N(\lambda)=144-\dim\mathsf L(\lambda)$ equals $\dim\mathsf L(\chi_1^a\chi_2^b\lambda)$ (not that the two modules are isomorphic).
 #############################################################################
 
-# --- [cell 102, code] ---
+# --- [cell 167, code] ---
 # [family, [a, b], target family] for the corollaries of section 2 of [AAMR]: N(lambda) = L(chi1^a chi2^b lambda), the new weight lies in I_target.
 shifts := [ [2,[1,0],3], [3,[2,0],2], [4,[2,1],5], [5,[4,2],4], [6,[3,2],6], [7,[1,1],9], [8,[2,2],8], [9,[3,3],7], [10,[0,1],10] ];;
 UfoShift := function(l, ab)
@@ -1828,19 +1917,19 @@ Verify("C1: dim N(lambda) = 144 - dim L(lambda) = dim L(chi1^a chi2^b lambda)",
        ForAll(shifts, s -> 144 - rows[s[1]].dim = UfoSimple(Y0, Y1, PB, UfoShift(reps[s[1]], s[2])).dim));
 
 #############################################################################
-##  [cell 103, markdown]
+##  [cell 168, markdown]
 ##
 ## ### The numerical runs
 ##
 ## The dimensions above are ranks over $F$ (generic $q_{12}$). The numerical matrices $Y_i^{(0)},Y_i^{(1)}$ of the eight runs of §14 allow the same test at the eight values of $q_{12}$.
 #############################################################################
 
-# --- [cell 104, code] ---
+# --- [cell 169, code] ---
 Verify("for each of the eight numerical values of q12 of section 14, dim L(lambda) at the 47 representatives is the dimension of Table 1",
        ForAll(runs, r -> List(reps, l -> UfoSimple(r.Y0, r.Y1, r.PB, l).dim) = T1dim));
 
 #############################################################################
-##  [cell 105, markdown]
+##  [cell 170, markdown]
 ##
 ## ## 17. All 144 weights of $\mu_{12}^2$ and Table 6 of [AAMR]
 ##
@@ -1853,7 +1942,7 @@ Verify("for each of the eight numerical values of q12 of section 14, dim L(lambd
 ## The cell below computes, for each of the 144 weights, the family by the conditions (12), $\dim\mathsf L(\lambda)$ and $c(\lambda)$.
 #############################################################################
 
-# --- [cell 106, code] ---
+# --- [cell 171, code] ---
 # The 144 weights (zeta^a, zeta^b): family by the conditions, dim L, c(kappa) = top scalar, the nine conditions.
 Ucheck := function(a, b)
     local l, r;
@@ -1864,7 +1953,7 @@ Ucheck := function(a, b)
 end;;
 allRes := List(Cartesian([0..11], [0..11]), ab -> Ucheck(ab[1], ab[2]));;
 
-# --- [cell 107, code] ---
+# --- [cell 172, code] ---
 Verify("every one of the 144 weights belongs to one of the 47 families", ForAll(allRes, r -> r.fam <> fail));
 Verify("dim L(lambda) = the dimension of Table 1 for the family of lambda, at all 144 weights", ForAll(allRes, r -> r.dim = T1dim[r.fam]));
 Verify("c(lambda) = 0  <=>  dim L(lambda) < 144  <=>  one of the nine conditions holds  <=>  lambda is not in I1, at all 144 weights",
@@ -1876,14 +1965,14 @@ Verify("the families I6 and I10 contain no weight of mu_12^2 (as remarked in [AA
 Verify("each of the families I11, ..., I47 has exactly one weight", ForAll([11..47], k -> Number(allRes, r -> r.fam = k) = 1));
 
 #############################################################################
-##  [cell 108, markdown]
+##  [cell 173, markdown]
 ##
 ## ### The counts: Table 6 of [AAMR]
 ##
 ## The number of weights of each dimension is computed from the 144 values above and compared with Table 6 (pairs $[\text{number},\dim]$; the dimension-$1$ module is not in their table).
 #############################################################################
 
-# --- [cell 109, code] ---
+# --- [cell 174, code] ---
 # [number of weights, dimension] pairs, dimensions in decreasing order.
 CountsByDim := function(dims)
     return List(Reversed(Set(dims)), d -> [ Number(dims, x -> x = d), d ]);
@@ -1902,7 +1991,7 @@ Verify("the computed counts and Table 6 differ exactly in the dimensions 144, 10
        Set(List(Difference(ours, T6), p -> p[2])) = [ 36, 48, 96, 108, 144 ] and Set(List(Difference(T6, ours), p -> p[2])) = [ 36, 48, 96, 108, 144 ]);
 
 #############################################################################
-##  [cell 110, markdown]
+##  [cell 175, markdown]
 ##
 ## **They do not agree**, and the reason is in the paper, not in the computation. The families $\mathfrak I_2,\dots,\mathfrak I_{10}$ are described in [AAMR, §0.4] twice: by the conditions (12) (first line of each family) and by an expanded list of the excluded values (second line).
 ## The two descriptions disagree for $\mathfrak I_4,\mathfrak I_5,\mathfrak I_7,\mathfrak I_9$; for instance the expanded list of $\mathfrak I_4$ is $\{\lambda_1^2\lambda_2=-1,\ \lambda_1\notin\{\pm1,\zeta^8,\zeta^{10},\zeta^4,\zeta^2\}\}$, which contains $(\zeta^3,1)$, a weight with $\lambda_2=1$ (so $\lambda_2\ne1$, required by the conditions, fails);
@@ -1910,7 +1999,7 @@ Verify("the computed counts and Table 6 differ exactly in the dimensions 144, 10
 ## Table 6 was evidently computed from the expanded lists. At the weights where the two descriptions differ, the computed dimension is the one of the family given by the conditions, as §17 above shows (all 144 weights agree with Table 1 when classified by (12)).
 #############################################################################
 
-# --- [cell 111, code] ---
+# --- [cell 176, code] ---
 # Membership in I_k (k = 2..10) by the expanded lists of [AAMR, section 0.4] (the second line of each family there).
 UfoExpanded := function(k, l)
     local l1, l2, ex;
@@ -1936,7 +2025,7 @@ Print("  sizes of I2, ..., I10 by the expanded lists: ", expCount, "   (by the c
       List([2..10], k -> Number(allRes, r -> r.fam = k)), ")\n");
 Verify("counting the families by the expanded lists of the paper reproduces Table 6 exactly", Length(expDims) = 144 and CountsByDim(expDims) = T6);
 
-# --- [cell 112, code] ---
+# --- [cell 177, code] ---
 # The weights where the two descriptions of a family differ, with the computed dimension and the family given by the conditions.
 Expo := x -> First([0..11], a -> zeta^a = x);;
 for k in [2..10] do
@@ -1954,7 +2043,7 @@ for k in [2..10] do
 od;
 
 #############################################################################
-##  [cell 113, markdown]
+##  [cell 178, markdown]
 ##
 ## ## 18. What has and has not been checked
 ##
@@ -1979,7 +2068,7 @@ od;
 #############################################################################
 
 #############################################################################
-##  [cell 114, markdown]
+##  [cell 179, markdown]
 ##
 ## ## 19. Adapting the notebook to another Nichols algebra of diagonal type
 ##

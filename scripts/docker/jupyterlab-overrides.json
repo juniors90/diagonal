@@ -1,0 +1,32 @@
+{
+  "@jupyterlab/apputils-extension:themes": {
+    "theme": "JupyterLab Dark"
+  },
+  "jupyterlab-rise:plugin": {
+    "theme": "night",
+    "transition": "none",
+    "slideNumber": "h.v"
+  },
+  "@jupyterlab/shortcuts-extension:shortcuts": {
+    "shortcuts": [
+      {
+        "command": "RISE:set-slide-type",
+        "args": { "type": "skip" },
+        "keys": ["Shift K"],
+        "selector": ".jp-Notebook:focus"
+      },
+      {
+        "command": "RISE:set-slide-type",
+        "args": { "type": "notes" },
+        "keys": ["Shift N"],
+        "selector": ".jp-Notebook:focus"
+      },
+      {
+        "command": "RISE:set-slide-type",
+        "args": { "type": "-" },
+        "keys": ["Shift E"],
+        "selector": ".jp-Notebook:focus"
+      }
+    ]
+  }
+}

@@ -6,6 +6,10 @@ output printed by each cell is captured and written into the ``outputs`` field o
 cell. The sources of the cells are never modified. The version of GAP that produced the
 outputs is recorded in ``metadata.language_info.version``.
 
+A cell whose stored output is rich (an HTML table drawn by SQG_Table in Jupyter) keeps that output
+as long as its plain-text version is exactly what GAP prints for the cell outside Jupyter; otherwise
+the output is replaced by the printed text.
+
 If any cell fails, the notebook is left untouched and the status is 1.
 
 Usage::
@@ -66,6 +70,30 @@ def stream_output(text: str) -> List[Dict]:
     return [{"name": "stdout", "output_type": "stream", "text": text.splitlines(keepends=True)}]
 
 
+def output_text(output: Dict) -> str:
+    """Return the text of one stored output.
+
+    A stream is its text. A rich output (it has a ``text/html`` representation, like the tables of
+    SQG_Table) counts through its ``text/plain`` version, which is what the same cell prints when
+    there is no Jupyter. Every other output (the value of an assignment, for example) is ignored.
+    """
+    if output.get("output_type") == "stream":
+        return "".join(output.get("text", ""))
+    data = output.get("data", {})
+    if "text/html" in data:
+        return "".join(data.get("text/plain", "")) + "\n"
+    return ""
+
+
+def cell_outputs_text(cell: Dict) -> str:
+    """Return the concatenated text of the stored outputs of a code cell."""
+    return "".join(output_text(o) for o in cell.get("outputs", []))
+
+
+def has_rich_output(cell: Dict) -> bool:
+    return any("text/html" in o.get("data", {}) for o in cell.get("outputs", []))
+
+
 def execute(notebook: Dict, gap: str, timeout: float) -> Tuple[Dict, str, gaplib.GapResult]:
     """Run the notebook and return the updated notebook, the GAP version and the raw result."""
     driver, indices = build_driver(notebook)
@@ -82,7 +110,14 @@ def execute(notebook: Dict, gap: str, timeout: float) -> Tuple[Dict, str, gaplib
         count += 1
         cell = updated["cells"][index]
         cell["execution_count"] = count
-        cell["outputs"] = stream_output(chunks.get(index, ""))
+        fresh = chunks.get(index, "")
+        if has_rich_output(cell) and cell_outputs_text(cell) == fresh:
+            # The stored HTML still agrees with what GAP prints: it is kept.
+            for output in cell["outputs"]:
+                if "execution_count" in output:
+                    output["execution_count"] = count
+        else:
+            cell["outputs"] = stream_output(fresh)
     updated.setdefault("metadata", {}).setdefault("language_info", {})["version"] = version
     return updated, version, result
 
@@ -93,11 +128,11 @@ def dump(notebook: Dict) -> str:
 
 
 def outputs_text(notebook: Dict) -> Dict[int, str]:
-    """Return the concatenated stdout of every code cell, indexed by cell position."""
+    """Return the concatenated text of the outputs of every code cell, indexed by cell position."""
     result = {}
     for index, cell in enumerate(notebook["cells"]):
         if cell.get("cell_type") == "code":
-            result[index] = "".join("".join(o.get("text", "")) for o in cell.get("outputs", []))
+            result[index] = cell_outputs_text(cell)
     return result
 
 

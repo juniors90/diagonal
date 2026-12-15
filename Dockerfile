@@ -73,6 +73,40 @@ RUN python3 -m venv ${VIRTUAL_ENV} && \
     pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r /tmp/requirements/requirements.txt -c /tmp/requirements/requirements.lock
 
+# ---------------------------------------------------------------------------
+# Look of JupyterLab, of the classic Notebook and of presentations (the same for every clone):
+#   * JupyterLab: the GAP highlighter and the slide badges of the cells (a prebuilt wheel; the
+#     source is in jupyter-extras/) and the defaults in jupyterlab-overrides.json: dark theme,
+#     RISE (live slideshow, Alt+R) in a dark reveal.js theme and the slide-type shortcuts;
+#   * the classic Notebook has no themes: notebook-custom.css (dark, Visual Studio Code Dark+)
+#     and notebook-custom.js (the menu Theme, dark or white, and GAP highlighting) are installed
+#     as its custom.css and custom.js, and notebook-rise.json sets the defaults of its RISE;
+#   * the offline copies of reveal.js, MathJax and jQuery used by `make slides`.
+# RISE itself comes from requirements.txt. The wheel is a local file, so it is installed apart
+# from it (requirements.txt holds pinned releases only). The last commands fail the build
+# when an extension or one of the files is missing.
+# ---------------------------------------------------------------------------
+COPY --chown=${NB_USER} scripts/docker/jupyterlab_gap_highlight-0.2.0-py3-none-any.whl \
+     scripts/docker/jupyterlab-overrides.json scripts/docker/slides-assets.tar.gz \
+     scripts/docker/notebook-custom.css scripts/docker/notebook-custom.js \
+     scripts/docker/notebook-rise.json /tmp/lab-look/
+RUN pip install --no-cache-dir --no-deps /tmp/lab-look/jupyterlab_gap_highlight-0.2.0-py3-none-any.whl && \
+    mkdir -p ${VIRTUAL_ENV}/share/jupyter/lab/settings ${VIRTUAL_ENV}/share/diagonal/slides-assets \
+             ${VIRTUAL_ENV}/etc/jupyter/nbconfig && \
+    cp /tmp/lab-look/jupyterlab-overrides.json ${VIRTUAL_ENV}/share/jupyter/lab/settings/overrides.json && \
+    cp /tmp/lab-look/notebook-rise.json ${VIRTUAL_ENV}/etc/jupyter/nbconfig/rise.json && \
+    tar -xzf /tmp/lab-look/slides-assets.tar.gz -C ${VIRTUAL_ENV}/share/diagonal/slides-assets && \
+    custom="$(python3 -c 'import os, nbclassic; print(os.path.join(os.path.dirname(nbclassic.__file__), "static", "custom"))')" && \
+    cp /tmp/lab-look/notebook-custom.css "${custom}/custom.css" && \
+    cp /tmp/lab-look/notebook-custom.js "${custom}/custom.js" && \
+    grep -q cm-gap-control "${custom}/custom.css" && grep -q 'defineMode(.gap.' "${custom}/custom.js" && \
+    jupyter labextension list > /tmp/lab-look/list.txt 2>&1 && \
+    cat /tmp/lab-look/list.txt && \
+    grep -q jupyterlab-gap-highlight /tmp/lab-look/list.txt && \
+    grep -q jupyterlab-rise /tmp/lab-look/list.txt && \
+    jupyter server extension list 2>&1 | grep -q jupyterlab_rise && \
+    rm -rf /tmp/lab-look
+
 # Register the kernel under the name the notebooks were saved with. The kernel and the
 # notebook extensions are installed in the virtual environment (--sys-prefix), so that they
 # also work when the container runs under another uid (see the Makefile).

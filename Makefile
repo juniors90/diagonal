@@ -70,7 +70,7 @@ EXECUTE_TARGETS := $(patsubst notebook/%.ipynb,execute/%,$(NOTEBOOKS))
 CHECK_OUTPUT_TARGETS := $(patsubst notebook/%.ipynb,check-outputs/%,$(NOTEBOOKS))
 KERNEL_TARGETS := $(patsubst notebook/%.ipynb,test-kernel/%,$(NOTEBOOKS))
 
-.PHONY: help all test check gap pdf image rebuild-image shell jupyter notebook url stop logs bg follow jobs cancel info print-image \
+.PHONY: slides slides-init help all test check gap pdf image rebuild-image shell jupyter notebook url stop logs bg follow jobs cancel info print-image \
         hooks unhooks test-scripts test-notebooks test-kernel check-gap execute check-outputs \
         check-versions update-versions lock todo release-check clean distclean \
         $(CHECK_GAP_TARGETS) $(EXECUTE_TARGETS) $(CHECK_OUTPUT_TARGETS) $(KERNEL_TARGETS)
@@ -239,6 +239,25 @@ build/pdf/%.pdf: tex/%.tex $(TEX_INPUTS) | $(IMAGE_DEP)
 check: test pdf ## The complete validation is run: tests and TeX compilation (as in CI)
 
 all: gap pdf ## The .g files and the PDFs are brought up to date
+
+# ---------------------------------------------------------------------------------------
+# Presentations (reveal.js slides made from a notebook)
+# ---------------------------------------------------------------------------------------
+
+# SKIP: sections to hide, for example SKIP=5,6 (the headings that start with "5." and "6.").
+SKIP ?=
+SLIDES_NB := $(if $(NB),$(if $(wildcard $(NB)),$(NB),notebook/$(basename $(notdir $(NB))).ipynb),$(if $(filter 1,$(words $(NOTEBOOKS))),$(NOTEBOOKS),))
+
+slides-init: | $(IMAGE_DEP) ## Slide types are proposed and written into a notebook (NB=name, SKIP=5,6); then edit them in JupyterLab
+	@test -n "$(SLIDES_NB)" || { echo "there are several notebooks: say which one, for example: make slides-init NB=name"; exit 1; }
+	@test -f "$(SLIDES_NB)" || { echo "notebook not found: $(SLIDES_NB)"; exit 1; }
+	@$(RUN) python3 scripts/nbslides.py "$(SLIDES_NB)" --init $(if $(SKIP),--skip-sections $(SKIP))
+
+slides: | $(IMAGE_DEP) ## A static presentation (a web page to hand out) is made from a notebook (NB=name, SKIP=5,6)
+	@test -n "$(SLIDES_NB)" || { echo "there are several notebooks: say which one, for example: make slides NB=name"; exit 1; }
+	@test -f "$(SLIDES_NB)" || { echo "notebook not found: $(SLIDES_NB)"; exit 1; }
+	@$(RUN) python3 scripts/nbslides.py "$(SLIDES_NB)" --html $(if $(SKIP),--skip-sections $(SKIP))
+	@echo "Open it with:  xdg-open slides/$(basename $(notdir $(SLIDES_NB)))_deck.slides.html"
 
 # ---------------------------------------------------------------------------------------
 # Git hooks

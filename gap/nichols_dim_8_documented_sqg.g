@@ -395,7 +395,8 @@ PrintNPList(A.GB);
 expectedGB := [ SQG_MulPoly(x1,x1), SQG_MulPoly(x2,x2), [ [ [2,1,2,1], [1,2,1,2] ], [ 1, q12^-2 ] ] ];;
 
 # --- [cell 44, code] ---
-Verify("Groebner basis = { x1^2, x2^2, x2x1x2x1 + q12^-2 x1x2x1x2 }", Length(A.GB) = 3 and ForAll(expectedGB, e -> ForAny(A.GB, g -> SQG_PolyEqual(g, e))));
+Verify("Groebner basis = { x1^2, x2^2, x2x1x2x1 + q12^-2 x1x2x1x2 }", 
+        Length(A.GB) = 3 and ForAll(expectedGB, e -> ForAny(A.GB, g -> SQG_PolyEqual(g, e))));
 
 #############################################################################
 ##  [cell 45, markdown]

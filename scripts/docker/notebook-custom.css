@@ -1,0 +1,573 @@
+/*
+ * Styles of the classic Jupyter Notebook (the interface of `make notebook`).
+ *
+ * The Dockerfile installs this file as custom.css, and notebook-custom.js as custom.js.
+ * The classic Notebook has no theme setting of its own; the menu "Theme" (added by custom.js)
+ * switches between this dark theme (Visual Studio Code Dark+, the default) and the white one,
+ * and the browser remembers the choice.
+ *
+ * The first part applies to both themes. In the second part (the dark theme) EVERY selector
+ * starts with `html:not(.nb-light)`: custom.js puts the class `nb-light` on <html> to turn the
+ * dark theme off. A rule without that prefix would also colour the white theme
+ * (tests/test_lab_image.py checks it). To change a colour, edit the variables of the
+ * `html:not(.nb-light)` block below and run `make image`.
+ */
+
+/* ---- both themes: GAP colours and the openers that are not closed ------------------------- */
+/* Visual Studio Code Light+; the dark values are in the :root block of the dark theme below */
+:root {
+  --gap-control: #af00db; --gap-storage: #0000ff; --gap-constant: #0000ff;
+  --gap-call: #795e26; --gap-variable: #001080; --gap-string: #a31515;
+  --gap-comment: #008000; --gap-number: #098658;
+  --gap-b0: #0431fa; --gap-b1: #319331; --gap-b2: #7b3814;
+  --gap-error: #cd3131;
+}
+.CodeMirror span.cm-gap-control { color: var(--gap-control); }
+.CodeMirror span.cm-gap-storage { color: var(--gap-storage); }
+.CodeMirror span.cm-gap-constant { color: var(--gap-constant); }
+.CodeMirror span.cm-gap-call { color: var(--gap-call); }
+.CodeMirror span.cm-gap-variable { color: var(--gap-variable); }
+.CodeMirror span.cm-gap-string { color: var(--gap-string); }
+.CodeMirror span.cm-gap-comment { color: var(--gap-comment); }
+.CodeMirror span.cm-gap-number { color: var(--gap-number); }
+.CodeMirror span.cm-gap-bracket0 { color: var(--gap-b0); }
+.CodeMirror span.cm-gap-bracket1 { color: var(--gap-b1); }
+.CodeMirror span.cm-gap-bracket2 { color: var(--gap-b2); }
+/* an opener that has not been closed yet: ( [ { function if do repeat */
+.CodeMirror span.gap-unclosed, .CodeMirror span.gap-unclosed span, .CodeMirror span.gap-unclosed[class*="cm-"] {
+  color: var(--gap-error) !important;
+  text-decoration: underline wavy var(--gap-error);
+  text-underline-offset: 3px;
+}
+
+/* ---- the dark theme (every selector starts with html:not(.nb-light)) -------------------- */
+html:not(.nb-light) { background-color: #111111; }  /* no white flash while the page loads */
+
+/* ---- palette ------------------------------------------------------------------------- */
+html:not(.nb-light) {
+  --nb-bg: #111111;           /* page */
+  --nb-bg-raised: #1e1e1e;    /* menus, toolbars, dialogs */
+  --nb-bg-code: #181818;      /* code editors */
+  --nb-bg-hover: #2a2d2e;
+  --nb-bg-select: #094771;
+  --nb-border: #3c3c3c;
+  --nb-text: #d4d4d4;
+  --nb-text-dim: #9d9d9d;
+  --nb-accent: #3794ff;
+  --nb-error: #f44747;
+  --gap-error: #f44747;
+  --gap-control: #c586c0; --gap-storage: #569cd6; --gap-constant: #569cd6;
+  --gap-call: #dcdcaa; --gap-variable: #9cdcfe; --gap-string: #ce9178;
+  --gap-comment: #6a9955; --gap-number: #b5cea8;
+  --gap-b0: #ffd700; --gap-b1: #da70d6; --gap-b2: #179fff;
+}
+/* ---- page ---------------------------------------------------------------------------- */
+html:not(.nb-light),
+html:not(.nb-light) body,
+html:not(.nb-light) body.notebook_app,
+html:not(.nb-light) body.edit_app,
+html:not(.nb-light) body.terminal_app,
+html:not(.nb-light) #site,
+html:not(.nb-light) .container,
+html:not(.nb-light) div#notebook,
+html:not(.nb-light) div#notebook-container,
+html:not(.nb-light) div#ipython-main-app,
+html:not(.nb-light) #header,
+html:not(.nb-light) #header-container,
+html:not(.nb-light) .tab-content,
+html:not(.nb-light) .list_container,
+html:not(.nb-light) #texteditor-container,
+html:not(.nb-light) .modal-body {
+  background-color: var(--nb-bg);
+  color: var(--nb-text);
+}
+html:not(.nb-light) div#notebook-container { box-shadow: none; -webkit-box-shadow: none; border: none; }
+html:not(.nb-light) div#site { border-color: var(--nb-border); }
+/* NOTE: no border on #header: the script of the page sizes #site from the height of #header
+   without its border, and one pixel more made the page taller than the window (a second
+   scroll bar that covered the real one). The line is drawn by .header-bar. */
+html:not(.nb-light) div.header-bar,
+html:not(.nb-light) .header-bar { background-color: var(--nb-border) !important; }
+html:not(.nb-light) .bg-warning,
+html:not(.nb-light) a.bg-warning,
+html:not(.nb-light) .nbext-incompatible .bg-warning { background-color: #3a331a; color: #d7ba7d; }
+html:not(.nb-light) .text-warning { color: #d7ba7d; }
+html:not(.nb-light) .bg-info,
+html:not(.nb-light) .bg-primary { background-color: #1b2a3a; color: var(--nb-text); }
+html:not(.nb-light) .bg-success { background-color: #1e3a1e; color: #89d185; }
+html:not(.nb-light) .bg-danger { background-color: #3a1e1e; color: #f48771; }
+html:not(.nb-light) a { color: var(--nb-accent); }
+html:not(.nb-light) pre { background-color: var(--nb-bg-code); border-color: var(--nb-border); color: var(--nb-text); }
+html:not(.nb-light) code { background-color: #2a2a2a; color: #ce9178; }
+html:not(.nb-light) legend { color: var(--nb-text); border-bottom-color: var(--nb-border); }
+html:not(.nb-light) mark { background-color: #5c4a00; color: #ffffff; }
+html:not(.nb-light) a:hover,
+html:not(.nb-light) a:focus { color: #6cb6ff; }
+html:not(.nb-light) hr { border-color: var(--nb-border); }
+html:not(.nb-light) .text-muted,
+html:not(.nb-light) .help-block,
+html:not(.nb-light) small,
+html:not(.nb-light) .small { color: var(--nb-text-dim); }
+html:not(.nb-light) h1,
+html:not(.nb-light) h2,
+html:not(.nb-light) h3,
+html:not(.nb-light) h4,
+html:not(.nb-light) h5,
+html:not(.nb-light) h6 { color: #e6e6e6; }
+html:not(.nb-light) ::selection { background: #264f78; color: inherit; }
+/* the Jupyter logo is dark grey on a transparent background */
+html:not(.nb-light) #ipython_notebook img,
+html:not(.nb-light) .navbar-brand img { filter: brightness(2.2) contrast(.85); }
+/* ---- menu bar and toolbar ------------------------------------------------------------ */
+html:not(.nb-light) .navbar,
+html:not(.nb-light) .navbar-default,
+html:not(.nb-light) div#menubar,
+html:not(.nb-light) #menubar-container,
+html:not(.nb-light) div#maintoolbar,
+html:not(.nb-light) #maintoolbar,
+html:not(.nb-light) div#maintoolbar-container,
+html:not(.nb-light) .header-bar,
+html:not(.nb-light) #header,
+html:not(.nb-light) div#header,
+html:not(.nb-light) div#header-container {
+  background-color: var(--nb-bg-raised);
+  border-color: var(--nb-border);
+  color: var(--nb-text);
+}
+html:not(.nb-light) .navbar-default .navbar-nav > li > a,
+html:not(.nb-light) .navbar-default .navbar-brand,
+html:not(.nb-light) .navbar-text,
+html:not(.nb-light) .navbar-default .navbar-nav > .open > a {
+  color: var(--nb-text);
+  background-color: transparent;
+}
+html:not(.nb-light) .navbar-default .navbar-nav > li > a:hover,
+html:not(.nb-light) .navbar-default .navbar-nav > li > a:focus,
+html:not(.nb-light) .navbar-default .navbar-nav > .open > a,
+html:not(.nb-light) .navbar-default .navbar-nav > .open > a:hover,
+html:not(.nb-light) .navbar-default .navbar-nav > .open > a:focus {
+  background-color: var(--nb-bg-hover);
+  color: #ffffff;
+}
+html:not(.nb-light) .dropdown-menu,
+html:not(.nb-light) .dropdown-menu .dropdown-menu {
+  background-color: #252526;
+  border: 1px solid #454545;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .6);
+}
+html:not(.nb-light) .dropdown-menu > li > a { color: var(--nb-text); }
+html:not(.nb-light) .dropdown-menu > li > a:hover,
+html:not(.nb-light) .dropdown-menu > li > a:focus,
+html:not(.nb-light) .dropdown-submenu:hover > a,
+html:not(.nb-light) .dropdown-submenu:focus > a,
+html:not(.nb-light) .dropdown-menu > .active > a,
+html:not(.nb-light) .dropdown-menu > .active > a:hover {
+  background-color: var(--nb-bg-select);
+  color: #ffffff;
+}
+html:not(.nb-light) .dropdown-menu > .disabled > a,
+html:not(.nb-light) .dropdown-menu > .disabled > a:hover { color: #6e6e6e; }
+html:not(.nb-light) .dropdown-menu .divider { background-color: #454545; }
+html:not(.nb-light) .dropdown-header { color: var(--nb-text-dim); }
+html:not(.nb-light) .dropdown-submenu > a:after { border-left-color: var(--nb-text-dim); }
+html:not(.nb-light) .dropdown-submenu:hover > a:after { border-left-color: #ffffff; }
+html:not(.nb-light) .kbd-shortcut,
+html:not(.nb-light) .command-shortcut { color: var(--nb-text-dim); }
+html:not(.nb-light) .btn,
+html:not(.nb-light) .btn-default,
+html:not(.nb-light) button#logout,
+html:not(.nb-light) button#login,
+html:not(.nb-light) button#shutdown,
+html:not(.nb-light) #login_widget .btn,
+html:not(.nb-light) .navbar-btn,
+html:not(.nb-light) .navbar-btn.btn,
+html:not(.nb-light) div.notification_widget.btn {
+  background-color: #2d2d2d;
+  border-color: var(--nb-border);
+  color: var(--nb-text);
+  background-image: none;
+  text-shadow: none;
+  box-shadow: none;
+}
+html:not(.nb-light) button#logout:hover,
+html:not(.nb-light) button#login:hover,
+html:not(.nb-light) button#shutdown:hover,
+html:not(.nb-light) #login_widget .btn:hover,
+html:not(.nb-light) .btn-default:hover,
+html:not(.nb-light) .btn-default:focus,
+html:not(.nb-light) .btn-default.active,
+html:not(.nb-light) .btn-default:active,
+html:not(.nb-light) .open > .dropdown-toggle.btn-default {
+  background-color: #3a3d41;
+  border-color: #555555;
+  color: #ffffff;
+}
+html:not(.nb-light) .btn-default[disabled],
+html:not(.nb-light) .btn-default.disabled,
+html:not(.nb-light) fieldset[disabled] .btn-default {
+  background-color: #252526;
+  color: #6e6e6e;
+}
+html:not(.nb-light) .btn-primary { background-color: #0e639c; border-color: #1177bb; color: #ffffff; }
+html:not(.nb-light) .btn-primary:hover,
+html:not(.nb-light) .btn-primary:focus { background-color: #1177bb; border-color: #1177bb; }
+html:not(.nb-light) .btn-danger { background-color: #a1260d; border-color: #be1100; color: #ffffff; }
+html:not(.nb-light) .btn-warning,
+html:not(.nb-light) .btn-success,
+html:not(.nb-light) .btn-info { color: #ffffff; }
+html:not(.nb-light) input,
+html:not(.nb-light) select,
+html:not(.nb-light) textarea,
+html:not(.nb-light) .form-control,
+html:not(.nb-light) select.form-control,
+html:not(.nb-light) .input-group-addon {
+  background-color: #2d2d2d;
+  border: 1px solid var(--nb-border);
+  color: var(--nb-text);
+  box-shadow: none;
+}
+html:not(.nb-light) .form-control:focus { border-color: var(--nb-accent); box-shadow: none; }
+html:not(.nb-light) .form-control::placeholder,
+html:not(.nb-light) input::placeholder { color: #7a7a7a; }
+html:not(.nb-light) select option { background-color: #2d2d2d; color: var(--nb-text); }
+html:not(.nb-light) .form-control[disabled],
+html:not(.nb-light) .form-control[readonly] { background-color: #252526; }
+html:not(.nb-light) #kernel_indicator,
+html:not(.nb-light) #modal_indicator,
+html:not(.nb-light) #notification_area,
+html:not(.nb-light) .notification_widget,
+html:not(.nb-light) .kernel_indicator_name,
+html:not(.nb-light) #kernel_indicator .kernel_indicator_name { color: var(--nb-text) !important; }
+html:not(.nb-light) .notification_widget.info,
+html:not(.nb-light) #notification_kernel { color: #ffffff !important; }
+html:not(.nb-light) .notification_widget { background-color: transparent; }
+html:not(.nb-light) .kernel_idle_icon:before,
+html:not(.nb-light) .kernel_busy_icon:before { color: var(--nb-text); }
+html:not(.nb-light) #save_widget .filename,
+html:not(.nb-light) #save_widget .checkpoint_status,
+html:not(.nb-light) #save_widget .autosave_status,
+html:not(.nb-light) #save_widget { color: var(--nb-text-dim); }
+html:not(.nb-light) #save_widget .filename { color: var(--nb-text); }
+html:not(.nb-light) .alert-info,
+html:not(.nb-light) .alert-warning,
+html:not(.nb-light) .banner {
+  background-color: #1b2a3a;
+  border-color: #264f78;
+  color: var(--nb-text);
+}
+html:not(.nb-light) .alert-info a,
+html:not(.nb-light) .alert-warning a { color: var(--nb-accent); }
+html:not(.nb-light) pre { background-color: var(--nb-bg-code); border-color: var(--nb-border); color: var(--nb-text); }
+html:not(.nb-light) code { background-color: #2a2a2a; color: #ce9178; }
+html:not(.nb-light) legend { color: var(--nb-text); border-bottom-color: var(--nb-border); }
+html:not(.nb-light) mark { background-color: #5c4a00; color: #ffffff; }
+/* ---- file list, running, clusters ---------------------------------------------------- */
+html:not(.nb-light) .nav-tabs { border-bottom-color: var(--nb-border); }
+html:not(.nb-light) .nav-tabs > li > a { color: var(--nb-text-dim); }
+html:not(.nb-light) .nav-tabs > li > a:hover { background-color: var(--nb-bg-hover); border-color: var(--nb-border); color: #fff; }
+html:not(.nb-light) .nav-tabs > li.active > a,
+html:not(.nb-light) .nav-tabs > li.active > a:hover,
+html:not(.nb-light) .nav-tabs > li.active > a:focus {
+  background-color: var(--nb-bg);
+  border-color: var(--nb-border);
+  border-bottom-color: transparent;
+  color: #ffffff;
+}
+html:not(.nb-light) .breadcrumb { background-color: transparent; }
+html:not(.nb-light) .breadcrumb > li,
+html:not(.nb-light) .breadcrumb > li + li:before { color: var(--nb-text-dim); }
+html:not(.nb-light) .list_container { border-color: var(--nb-border); }
+html:not(.nb-light) .list_header,
+html:not(.nb-light) .list_toolbar,
+html:not(.nb-light) .list_placeholder { background-color: var(--nb-bg-raised); border-color: var(--nb-border); color: var(--nb-text); }
+html:not(.nb-light) .list_item,
+html:not(.nb-light) .list_item.row { border-color: var(--nb-border); color: var(--nb-text); background-color: var(--nb-bg); }
+html:not(.nb-light) .list_item:hover { background-color: var(--nb-bg-hover); }
+html:not(.nb-light) .list_item.selected,
+html:not(.nb-light) .list_item.selected:hover { background-color: var(--nb-bg-select); }
+html:not(.nb-light) .item_name,
+html:not(.nb-light) .item_modified,
+html:not(.nb-light) .item_icon,
+html:not(.nb-light) .item_buttons { color: var(--nb-text); }
+html:not(.nb-light) .tree-item-link,
+html:not(.nb-light) .list_item a { color: var(--nb-text); }
+html:not(.nb-light) .panel,
+html:not(.nb-light) .panel-default,
+html:not(.nb-light) .well { background-color: var(--nb-bg-raised); border-color: var(--nb-border); color: var(--nb-text); }
+html:not(.nb-light) .panel-default > .panel-heading { background-color: #252526; border-color: var(--nb-border); color: var(--nb-text); }
+html:not(.nb-light) .table,
+html:not(.nb-light) .table > tbody > tr > td,
+html:not(.nb-light) .table > thead > tr > th { border-color: var(--nb-border); }
+html:not(.nb-light) .table-striped > tbody > tr:nth-of-type(odd) { background-color: #161616; }
+html:not(.nb-light) .table-hover > tbody > tr:hover { background-color: var(--nb-bg-hover); }
+html:not(.nb-light) .progress { background-color: #2d2d2d; }
+/* ---- the nbextensions page ----------------------------------------------------------- */
+html:not(.nb-light) .nbext-row,
+html:not(.nb-light) .nbext-selector,
+html:not(.nb-light) .nbext-ext-row,
+html:not(.nb-light) #nbextensions-configurator-container,
+html:not(.nb-light) .nbext-readme,
+html:not(.nb-light) .nbext-ext-header,
+html:not(.nb-light) .nbext-params,
+html:not(.nb-light) .nbext-enable-btns,
+html:not(.nb-light) .nbext-showhide-incompat {
+  color: var(--nb-text);
+}
+html:not(.nb-light) .nbext-selector .list-group-item,
+html:not(.nb-light) .list-group-item {
+  background-color: var(--nb-bg);
+  border-color: var(--nb-border);
+  color: var(--nb-text);
+}
+html:not(.nb-light) a.list-group-item,
+html:not(.nb-light) button.list-group-item,
+html:not(.nb-light) a.list-group-item .list-group-item-heading { color: var(--nb-text); }
+html:not(.nb-light) a.list-group-item:hover,
+html:not(.nb-light) a.list-group-item:focus,
+html:not(.nb-light) button.list-group-item:hover {
+  background-color: var(--nb-bg-hover);
+  color: #ffffff;
+}
+html:not(.nb-light) .list-group-item:hover,
+html:not(.nb-light) .list-group-item.active { background-color: var(--nb-bg-hover); color: #ffffff; }
+html:not(.nb-light) .nbext-selector .nbext-incompatible,
+html:not(.nb-light) .nbext-incompatible { background-color: #3a331a; }
+/* ---- dialogs ------------------------------------------------------------------------- */
+html:not(.nb-light) .modal-content { background-color: var(--nb-bg-raised); border: 1px solid #454545; color: var(--nb-text); }
+html:not(.nb-light) .modal-header,
+html:not(.nb-light) .modal-footer { background-color: var(--nb-bg-raised); border-color: var(--nb-border); color: var(--nb-text); }
+html:not(.nb-light) .modal-title { color: #ffffff; }
+html:not(.nb-light) .modal-body { background-color: var(--nb-bg-raised); }
+html:not(.nb-light) .modal-backdrop { background-color: #000000; }
+html:not(.nb-light) .close { color: #ffffff; text-shadow: none; opacity: .6; }
+html:not(.nb-light) kbd { background-color: #2d2d2d; border-color: var(--nb-border); color: var(--nb-text); box-shadow: none; }
+html:not(.nb-light) .popover { background-color: #252526; border-color: #454545; color: var(--nb-text); }
+html:not(.nb-light) .tooltip-inner { background-color: #3c3c3c; color: #ffffff; }
+html:not(.nb-light) .ui-widget,
+html:not(.nb-light) .ui-widget-content,
+html:not(.nb-light) .ui-menu,
+html:not(.nb-light) .ui-autocomplete { background: #252526; border-color: #454545; color: var(--nb-text); }
+html:not(.nb-light) .ui-state-active,
+html:not(.nb-light) .ui-state-hover,
+html:not(.nb-light) .ui-state-focus { background: var(--nb-bg-select) !important; border-color: var(--nb-bg-select) !important; color: #ffffff !important; }
+html:not(.nb-light) #tooltip,
+html:not(.nb-light) .ipython_tooltip { background-color: #252526; border: 1px solid #454545; color: var(--nb-text); }
+html:not(.nb-light) .completions select { background-color: #252526; color: var(--nb-text); border-color: #454545; }
+/* ---- cells --------------------------------------------------------------------------- */
+html:not(.nb-light) div.cell { border: 1px solid transparent; }
+html:not(.nb-light) div.cell.selected,
+html:not(.nb-light) div.cell.selected.jupyter-soft-selected { border-color: var(--nb-border); background: transparent; }
+html:not(.nb-light) div.cell.selected:before,
+html:not(.nb-light) div.cell.selected.jupyter-soft-selected:before { background: var(--nb-accent); }
+html:not(.nb-light) div.cell.edit_mode { border-color: #4a9d4a; background: transparent; }
+html:not(.nb-light) div.cell.edit_mode:before { background: #4a9d4a; }
+html:not(.nb-light) .running .input_prompt { color: #ce9178; }
+html:not(.nb-light) div.input_prompt { color: #569cd6; }
+html:not(.nb-light) div.out_prompt_overlay:hover,
+html:not(.nb-light) div.output_prompt { color: #d19a66; }
+html:not(.nb-light) div.input_area {
+  background-color: var(--nb-bg-code);
+  border: 1px solid #2f2f2f;
+  border-radius: 2px;
+}
+html:not(.nb-light) div.text_cell_input,
+html:not(.nb-light) div.text_cell.unrendered div.text_cell_input { background-color: var(--nb-bg-code); border-color: #2f2f2f; }
+html:not(.nb-light) div.output_area pre,
+html:not(.nb-light) div.output_subarea,
+html:not(.nb-light) div.output_text,
+html:not(.nb-light) .output_stdout pre {
+  color: var(--nb-text);
+  background-color: transparent;
+}
+html:not(.nb-light) div.output_stderr,
+html:not(.nb-light) div.output_stderr pre { background-color: #2b1616; color: #f48771; }
+html:not(.nb-light) div.output_error pre { color: var(--nb-error); }
+html:not(.nb-light) .ansi-black-fg { color: #6e6e6e; }
+html:not(.nb-light) .ansi-red-fg { color: #f44747; }
+html:not(.nb-light) .ansi-green-fg { color: #6a9955; }
+html:not(.nb-light) .ansi-yellow-fg { color: #dcdcaa; }
+html:not(.nb-light) .ansi-blue-fg { color: #569cd6; }
+html:not(.nb-light) .ansi-magenta-fg { color: #c586c0; }
+html:not(.nb-light) .ansi-cyan-fg { color: #4ec9b0; }
+html:not(.nb-light) .ansi-white-fg { color: #d4d4d4; }
+html:not(.nb-light) div.output_area .rendered_html table,
+html:not(.nb-light) div.output_area .rendered_html th,
+html:not(.nb-light) div.output_area .rendered_html td {
+  color: var(--nb-text);
+}
+html:not(.nb-light) .output_wrapper,
+html:not(.nb-light) .output { background: transparent; }
+html:not(.nb-light) .out_prompt_overlay,
+html:not(.nb-light) .prompt_overlay { background: transparent; }
+html:not(.nb-light) div.output_scroll { box-shadow: none; background: var(--nb-bg-code); }
+html:not(.nb-light) div.output_area img,
+html:not(.nb-light) div.output_area svg { background-color: #ffffff; }
+/* plots keep a white background */
+/* the pager at the bottom (the help of ? and ??) */
+html:not(.nb-light) div#pager,
+html:not(.nb-light) #pager-container,
+html:not(.nb-light) div#pager #pager-contents,
+html:not(.nb-light) div#pager .ui-resizable-handle {
+  background-color: var(--nb-bg-raised);
+  border-color: var(--nb-border);
+  color: var(--nb-text);
+}
+html:not(.nb-light) div#pager pre { background-color: transparent; border: none; color: var(--nb-text); }
+html:not(.nb-light) div#pager #pager-button-area a,
+html:not(.nb-light) div#pager #pager-button-area .btn { color: var(--nb-text); }
+/* scroll bars (Firefox and Chrome): dark, and easy to see */
+html:not(.nb-light) #site,
+html:not(.nb-light),
+html:not(.nb-light) body,
+html:not(.nb-light) .output_scroll,
+html:not(.nb-light) .list_container,
+html:not(.nb-light) .CodeMirror-vscrollbar,
+html:not(.nb-light) .CodeMirror-hscrollbar,
+html:not(.nb-light) .CodeMirror-scroll,
+html:not(.nb-light) div.input_area,
+html:not(.nb-light) .modal-body,
+html:not(.nb-light) .dropdown-menu,
+html:not(.nb-light) textarea {
+  scrollbar-color: #5a5a5a #1b1b1b;
+}
+/* the toolbar of a cell (View > Cell Toolbar > Slideshow and the others) */
+html:not(.nb-light) div.celltoolbar {
+  background-color: #252526;
+  border: 1px solid var(--nb-border);
+  color: var(--nb-text);
+}
+html:not(.nb-light) div.celltoolbar select,
+html:not(.nb-light) .celltoolbar select,
+html:not(.nb-light) div.celltoolbar input { background-color: #2d2d2d; color: var(--nb-text); border-color: var(--nb-border); }
+html:not(.nb-light) div.celltoolbar .ctb_hideshow,
+html:not(.nb-light) .ctb_hideshow { color: var(--nb-text); }
+html:not(.nb-light) div.celltoolbar label,
+html:not(.nb-light) div.celltoolbar .button_container { color: var(--nb-text); }
+/* ---- rendered markdown --------------------------------------------------------------- */
+html:not(.nb-light) .rendered_html,
+html:not(.nb-light) div.text_cell_render,
+html:not(.nb-light) div.text_cell_render.rendered_html {
+  color: var(--nb-text);
+  background-color: transparent;
+}
+html:not(.nb-light) .rendered_html a { color: var(--nb-accent); }
+html:not(.nb-light) pre { background-color: var(--nb-bg-code); border-color: var(--nb-border); color: var(--nb-text); }
+html:not(.nb-light) code { background-color: #2a2a2a; color: #ce9178; }
+html:not(.nb-light) legend { color: var(--nb-text); border-bottom-color: var(--nb-border); }
+html:not(.nb-light) mark { background-color: #5c4a00; color: #ffffff; }
+/* the stock style sheet draws tables in black */
+html:not(.nb-light) .rendered_html table,
+html:not(.nb-light) .rendered_html thead,
+html:not(.nb-light) .rendered_html tbody,
+html:not(.nb-light) .rendered_html tfoot,
+html:not(.nb-light) .rendered_html tr,
+html:not(.nb-light) .rendered_html th,
+html:not(.nb-light) .rendered_html td,
+html:not(.nb-light) .rendered_html caption,
+html:not(.nb-light) .rendered_html li,
+html:not(.nb-light) .rendered_html p,
+html:not(.nb-light) .rendered_html span,
+html:not(.nb-light) div.output_area .rendered_html { color: var(--nb-text); }
+html:not(.nb-light) .rendered_html th { color: #ffffff; }
+html:not(.nb-light) .rendered_html h1,
+html:not(.nb-light) .rendered_html h2,
+html:not(.nb-light) .rendered_html h3,
+html:not(.nb-light) .rendered_html h4,
+html:not(.nb-light) .rendered_html h5,
+html:not(.nb-light) .rendered_html h6 { color: #e6e6e6; }
+html:not(.nb-light) .rendered_html code { background-color: #2a2a2a; color: #ce9178; border-radius: 3px; }
+html:not(.nb-light) .rendered_html pre { background-color: var(--nb-bg-code); border: 1px solid #2f2f2f; color: var(--nb-text); }
+html:not(.nb-light) .rendered_html pre code { background-color: transparent; color: inherit; }
+html:not(.nb-light) .rendered_html blockquote { border-left: 4px solid #3c3c3c; color: #b0b0b0; }
+html:not(.nb-light) .rendered_html table,
+html:not(.nb-light) .rendered_html th,
+html:not(.nb-light) .rendered_html td { border-color: var(--nb-border); }
+html:not(.nb-light) .rendered_html thead { border-bottom-color: #5a5a5a; }
+html:not(.nb-light) .rendered_html tbody tr:nth-child(odd) { background: #161616; }
+html:not(.nb-light) .rendered_html tbody tr:hover { background: var(--nb-bg-hover); }
+html:not(.nb-light) .rendered_html hr { border-top-color: var(--nb-border); }
+html:not(.nb-light) .rendered_html mark,
+html:not(.nb-light) .rendered_html .alert { color: #111111; }
+html:not(.nb-light) .rendered_html .alert-info,
+html:not(.nb-light) .rendered_html .alert-warning,
+html:not(.nb-light) .rendered_html .alert-success,
+html:not(.nb-light) .rendered_html .alert-danger { color: #111111; }
+html:not(.nb-light) div.text_cell_render .anchor-link { color: var(--nb-text-dim); }
+/* ---- editors (CodeMirror 5) ---------------------------------------------------------- */
+html:not(.nb-light) .CodeMirror,
+html:not(.nb-light) div.CodeMirror,
+html:not(.nb-light) .cm-s-ipython.CodeMirror {
+  background: transparent;
+  color: var(--nb-text);
+  border-color: var(--nb-border);
+}
+html:not(.nb-light) .CodeMirror pre,
+html:not(.nb-light) .CodeMirror-code pre { color: var(--nb-text); }
+html:not(.nb-light) .CodeMirror-gutters { background-color: var(--nb-bg-code); border-right: 1px solid #2f2f2f; }
+html:not(.nb-light) .CodeMirror-linenumber { color: #858585; }
+html:not(.nb-light) .CodeMirror-cursor { border-left: 1px solid #aeafad; }
+html:not(.nb-light) .cm-fat-cursor .CodeMirror-cursor { background: #aeafad; }
+html:not(.nb-light) .CodeMirror-selected { background: #264f78 !important; }
+html:not(.nb-light) .CodeMirror-focused .CodeMirror-selected { background: #264f78 !important; }
+html:not(.nb-light) .CodeMirror-activeline-background { background: #202020; }
+html:not(.nb-light) .CodeMirror-matchingbracket { color: #ffffff !important; background-color: #0064001a; outline: 1px solid #888888; }
+html:not(.nb-light) .CodeMirror-nonmatchingbracket { color: #f44747 !important; }
+html:not(.nb-light) .CodeMirror-hints { background-color: #252526; border-color: #454545; box-shadow: 0 4px 12px rgba(0, 0, 0, .6); }
+html:not(.nb-light) .CodeMirror-hint { color: var(--nb-text); }
+html:not(.nb-light) li.CodeMirror-hint-active { background: var(--nb-bg-select); color: #ffffff; }
+html:not(.nb-light) .CodeMirror-scrollbar-filler,
+html:not(.nb-light) .CodeMirror-gutter-filler { background-color: transparent; }
+html:not(.nb-light) .CodeMirror-vscrollbar,
+html:not(.nb-light) .CodeMirror-hscrollbar { scrollbar-color: #424242 transparent; }
+/* tokens: the Python mode and the markdown mode, with the colours of Visual Studio Code */
+html:not(.nb-light) .CodeMirror span.cm-keyword { color: #c586c0; font-weight: normal; }
+html:not(.nb-light) .CodeMirror span.cm-atom { color: #569cd6; }
+html:not(.nb-light) .CodeMirror span.cm-number { color: #b5cea8; }
+html:not(.nb-light) .CodeMirror span.cm-def { color: #dcdcaa; }
+html:not(.nb-light) .CodeMirror span.cm-variable { color: #9cdcfe; }
+html:not(.nb-light) .CodeMirror span.cm-variable-2 { color: #9cdcfe; }
+html:not(.nb-light) .CodeMirror span.cm-variable-3,
+html:not(.nb-light) .CodeMirror span.cm-type { color: #4ec9b0; }
+html:not(.nb-light) .CodeMirror span.cm-comment { color: #6a9955; font-style: normal; }
+html:not(.nb-light) .CodeMirror span.cm-string,
+html:not(.nb-light) .CodeMirror span.cm-string-2 { color: #ce9178; }
+html:not(.nb-light) .CodeMirror span.cm-meta { color: #dcdcaa; }
+html:not(.nb-light) .CodeMirror span.cm-operator { color: #d4d4d4; font-weight: normal; }
+html:not(.nb-light) .CodeMirror span.cm-builtin { color: #dcdcaa; }
+html:not(.nb-light) .CodeMirror span.cm-property { color: #9cdcfe; }
+html:not(.nb-light) .CodeMirror span.cm-qualifier,
+html:not(.nb-light) .CodeMirror span.cm-attribute { color: #9cdcfe; }
+html:not(.nb-light) .CodeMirror span.cm-tag { color: #569cd6; }
+html:not(.nb-light) .CodeMirror span.cm-bracket,
+html:not(.nb-light) .CodeMirror span.cm-punctuation { color: #d4d4d4; }
+html:not(.nb-light) .CodeMirror span.cm-header { color: #569cd6; font-weight: bold; }
+html:not(.nb-light) .CodeMirror span.cm-strong { color: #d4d4d4; font-weight: bold; }
+html:not(.nb-light) .CodeMirror span.cm-em { color: #d4d4d4; font-style: italic; }
+html:not(.nb-light) .CodeMirror span.cm-quote { color: #6a9955; }
+html:not(.nb-light) .CodeMirror span.cm-link { color: var(--nb-accent); }
+html:not(.nb-light) .CodeMirror span.cm-url { color: #ce9178; }
+html:not(.nb-light) .CodeMirror span.cm-hr { color: #6a9955; }
+html:not(.nb-light) .CodeMirror span.cm-error { color: var(--nb-error); }
+html:not(.nb-light) .CodeMirror span.cm-negative { color: #f44747; }
+html:not(.nb-light) .CodeMirror span.cm-positive { color: #6a9955; }
+html:not(.nb-light) .cm-s-ipython .CodeMirror-gutters { border-right-color: #2f2f2f; }
+/* ---- slideshow (RISE) ---------------------------------------------------------------- */
+html:not(.nb-light) body.rise-enabled div.cell,
+html:not(.nb-light) body.rise-enabled div.cell.selected,
+html:not(.nb-light) body.rise-enabled div.cell.edit_mode {
+  border-color: transparent;
+}
+html:not(.nb-light) body.rise-enabled div.input_area { background-color: var(--nb-bg-code); }
+html:not(.nb-light) body.rise-enabled .reveal,
+html:not(.nb-light) body.rise-enabled .reveal .slides { color: var(--nb-text); }
+html:not(.nb-light) body.rise-enabled .reveal .rendered_html,
+html:not(.nb-light) body.rise-enabled .reveal .text_cell_render { color: var(--nb-text); }
+html:not(.nb-light) body.rise-enabled .reveal div.output_area pre { color: var(--nb-text); }
+html:not(.nb-light) body.rise-enabled .reveal .CodeMirror,
+html:not(.nb-light) body.rise-enabled .reveal .CodeMirror pre { color: var(--nb-text); }
+html:not(.nb-light) body.rise-enabled .reveal h1,
+html:not(.nb-light) body.rise-enabled .reveal h2,
+html:not(.nb-light) body.rise-enabled .reveal h3,
+html:not(.nb-light) body.rise-enabled .reveal h4,
+html:not(.nb-light) body.rise-enabled .reveal h5,
+html:not(.nb-light) body.rise-enabled .reveal h6 { color: #ffffff; }

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.5.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jupyterlab_gap_highlight"
+version = "0.2.0"
+description = "GAP syntax highlighting, red unclosed brackets and a calm dark code box for JupyterLab 4."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "BSD-3-Clause" }
+dependencies = []
+classifiers = [
+    "Framework :: Jupyter",
+    "Framework :: Jupyter :: JupyterLab",
+    "Framework :: Jupyter :: JupyterLab :: 4",
+    "Framework :: Jupyter :: JupyterLab :: Extensions",
+    "Framework :: Jupyter :: JupyterLab :: Extensions :: Prebuilt",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["jupyterlab_gap_highlight"]
+
+[tool.hatch.build.targets.wheel.shared-data]
+"jupyterlab_gap_highlight/labextension" = "share/jupyter/labextensions/jupyterlab-gap-highlight"
+"install.json" = "share/jupyter/labextensions/jupyterlab-gap-highlight/install.json"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["node_modules", "lib", "test"]

@@ -5,6 +5,8 @@
 # JupyterLab is the default interface (`make jupyter`); the classic Notebook 6 is the
 # secondary one (`make notebook`) and the one that RISE and the nbextensions need.
 jupyterlab>=4,<5
+# RISE: the live slideshow of the notebooks in JupyterLab (Alt+R).
+jupyterlab_rise==0.43.1
 notebook==6.*
 jupyter_nbextensions_configurator==0.4.1
 ipywidgets

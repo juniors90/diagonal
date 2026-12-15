@@ -1,0 +1,35 @@
+{
+  "name": "jupyterlab-gap-highlight",
+  "version": "0.2.0",
+  "description": "Syntax highlighting for the GAP language in JupyterLab 4 (CodeMirror 6).",
+  "license": "BSD-3-Clause",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "files": [
+    "lib/**/*.{d.ts,js}",
+    "jupyterlab_gap_highlight/labextension/**/*"
+  ],
+  "scripts": {
+    "build:lib": "tsc",
+    "build:labextension": "jupyter-builder build .",
+    "build": "npm run build:lib && npm run build:labextension",
+    "test": "npm run build:lib && node --test test/unclosed.test.mjs test/slides.test.mjs test/classic.test.mjs"
+  },
+  "dependencies": {
+    "@codemirror/language": "^6.0.0",
+    "@codemirror/state": "^6.0.0",
+    "@codemirror/view": "^6.0.0",
+    "@lezer/highlight": "^1.0.0",
+    "@jupyterlab/application": "^4.0.0",
+    "@jupyterlab/codemirror": "^4.0.0",
+    "@jupyterlab/notebook": "^4"
+  },
+  "devDependencies": {
+    "@jupyter/builder": "^1.4.0",
+    "typescript": "~5.5.0"
+  },
+  "jupyterlab": {
+    "extension": true,
+    "outputDir": "jupyterlab_gap_highlight/labextension"
+  }
+}
