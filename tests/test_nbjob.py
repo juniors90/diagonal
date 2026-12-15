@@ -79,7 +79,7 @@ case "${subcommand}" in
             case "${args[$i]}" in
                 --name) name="${args[$((i + 1))]}"; i=$((i + 2)) ;;
                 -v) mount="${args[$((i + 1))]}"; i=$((i + 2)) ;;
-                -u | -e | -w | --label | -p) i=$((i + 2)) ;;
+                -u | -e | -w | --label | -p | --ulimit) i=$((i + 2)) ;;
                 -*) i=$((i + 1)) ;;
                 *) break ;;
             esac
@@ -673,7 +673,7 @@ class DockerLauncherTest(JobProjectTest):
         (run,) = self.calls("run")
         name = run.split("--name ")[1].split()[0]
         self.assertRegex(name, r"^img-job-demo-\d+$")
-        for expected in ("run -d --init", "-u %d:%d" % (os.getuid(), os.getgid()), "-e HOME=/tmp",
+        for expected in ("run -d --init --ulimit core=0", "-u %d:%d" % (os.getuid(), os.getgid()), "-e HOME=/tmp",
                          "-v %s:/work" % self.project, "-w /work",
                          "img:tag python3 scripts/nbjob.py demo --runner docker:%s --timeout 0 --min-checks 1" % name):
             self.assertIn(expected, run)
