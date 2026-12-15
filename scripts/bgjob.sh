@@ -246,7 +246,7 @@ cmd_start() {
     else
         name="${runner#docker:}"
         docker rm -f "$name" > /dev/null 2>&1 || true
-        if ! docker run -d --init --name "$name" -u "$(id -u):$(id -g)" -e HOME=/tmp \
+        if ! docker run -d --init --ulimit core=0 --name "$name" -u "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "$project":/work -w /work "$image" python3 "${worker[@]}" > /dev/null; then
             rm -f "$status"
             DIE_CODE=1 die "the container could not be started"

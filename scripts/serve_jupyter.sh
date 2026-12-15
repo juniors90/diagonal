@@ -113,7 +113,7 @@ start() {
     else
         command=(jupyter notebook "--notebook-dir=/work" "--NotebookApp.custom_display_url=http://127.0.0.1:${port}")
     fi
-    local options=(--init --name "${name}"
+    local options=(--init --ulimit core=0 --name "${name}"
         -p "127.0.0.1:${port}:${port}"
         -u "$(id -u):$(id -g)" -e HOME=/tmp -e "JUPYTER_TOKEN=${token}"
         --label "diagonal.url=${url}"
