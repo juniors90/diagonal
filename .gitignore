@@ -38,3 +38,14 @@ __pycache__/
 # `make pdf` compiles every tex/*.tex that is present, and a fresh clone, which has no tex/
 # directory, builds and tests everything else without it (the notebooks carry the documentation).
 /tex/
+/.jupyter/
+/slides/
+
+# Presentations made with `make slides` (decks, slide lists and the offline copy of reveal.js)
+# are generated; /.jupyter/ was a local workaround that the Docker image replaces.
+/slides/
+/.jupyter/
+
+# Core dumps: memory images written when a program crashes (several GB each).
+core
+core.[0-9]*
